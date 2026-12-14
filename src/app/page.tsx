@@ -1,4 +1,3 @@
-import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { BlendsFeature } from "@/components/home/BlendsFeature";
 import { Collections } from "@/components/home/Collections";
 import { Chai, Freshness, GroundSpices, WholeSpices } from "@/components/home/Films";
@@ -23,9 +22,8 @@ export default function HomePage() {
     <>
       <Hero />
       <TrustBar />
-      <CategoryGrid />
-      <Statement />
       <Favourites />
+      <Statement />
       <WholeSpices />
       <ProductTabs />
       <SpiceFinder />
