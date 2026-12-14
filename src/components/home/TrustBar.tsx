@@ -5,8 +5,8 @@ import { formatPKR } from "@/lib/format";
 const ITEMS = [
   { icon: Banknote, title: "Cash on delivery", text: "Pay when your parcel arrives" },
   { icon: Truck, title: "Free delivery", text: `On orders of ${formatPKR(BRAND.delivery.freeFrom)} or more` },
-  { icon: PackageCheck, title: "Sealed glass jars", text: "Reusable, with a brass finish lid" },
-  { icon: RotateCcw, title: "7 day returns", text: "On unopened jars" },
+  { icon: PackageCheck, title: "Sealed packs", text: "Glass jars, kraft bags and bottles" },
+  { icon: RotateCcw, title: "7 day returns", text: "On unopened packs" },
 ];
 
 /** A dark band under the stone hero: the terms of buying, in one line on a wide screen. */

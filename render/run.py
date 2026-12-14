@@ -18,7 +18,7 @@ OUT = HERE / "out"
 
 import lib as L  # noqa: E402
 
-ANIMATIONS = ["pour", "spoon", "chai", "jar"]
+ANIMATIONS = ["pour", "spoon", "chai", "jar", "scoop", "tip", "stream"]
 
 
 def scene(name):

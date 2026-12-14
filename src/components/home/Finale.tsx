@@ -16,7 +16,7 @@ export function Finale() {
               See the masala box
             </Link>
             <Link href="/shop" className="btn btn-secondary">
-              Shop all spices
+              Shop all products
             </Link>
           </div>
         </div>

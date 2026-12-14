@@ -67,7 +67,7 @@ const STORAGE = [
 
 export function Freshness() {
   return (
-    <FilmSection name="jar" flip labelledBy="storage-title">
+    <FilmSection name="jar" labelledBy="storage-title">
       <h2 id="storage-title" className="h-section">
         Keeping spices fresh
       </h2>
@@ -81,7 +81,52 @@ export function Freshness() {
         ))}
       </dl>
       <Link href="/shop" className="btn btn-dark mt-6">
-        Shop all spices
+        Shop all products
+      </Link>
+    </FilmSection>
+  );
+}
+
+export function DryFruits() {
+  return (
+    <FilmSection name="scoop" labelledBy="dryfruits-title">
+      <h2 id="dryfruits-title" className="h-section">
+        Dry fruits and nuts
+      </h2>
+      <p className="mt-3 text-ink/80">Almonds, cashews, pistachios, dates and figs, sold by weight. Keep the lid on and the jar in a cool cupboard, and they stay crisp for months.</p>
+      <PickList slugs={["almonds", "cashews", "pistachios"]} />
+      <Link href="/category/dryfruits" className="btn btn-dark mt-6">
+        Shop dry fruits and nuts
+      </Link>
+    </FilmSection>
+  );
+}
+
+export function Daal() {
+  return (
+    <FilmSection name="tip" flip labelledBy="daal-title">
+      <h2 id="daal-title" className="h-section">
+        Daal and pulses
+      </h2>
+      <p className="mt-3 text-ink/80">Everyday lentils, beans and chickpeas. Rinse until the water runs clear, and soak the larger ones overnight before cooking.</p>
+      <PickList slugs={["masoor-daal", "moong-daal", "chana-daal"]} />
+      <Link href="/category/pulses" className="btn btn-dark mt-6">
+        Shop daal and pulses
+      </Link>
+    </FilmSection>
+  );
+}
+
+export function Ghee() {
+  return (
+    <FilmSection name="stream" flip labelledBy="ghee-title">
+      <h2 id="ghee-title" className="h-section">
+        Ghee and oils
+      </h2>
+      <p className="mt-3 text-ink/80">Set ghee melts into a clear stream in a hot pan. Use it for the tadka, for parathas and for sweets, and scoop it with a dry spoon.</p>
+      <PickList slugs={["desi-ghee", "cow-ghee", "mustard-oil"]} />
+      <Link href="/category/ghee" className="btn btn-dark mt-6">
+        Shop ghee and oils
       </Link>
     </FilmSection>
   );

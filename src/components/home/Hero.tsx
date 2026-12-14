@@ -97,18 +97,18 @@ export function Hero() {
               id="hero-title"
               className="font-display text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[min(7.4vw,3.8rem)] [@media(min-aspect-ratio:11/10)]:text-[clamp(2.6rem,min(5.1vw,10svh),4.9rem)]"
             >
-              Spices for everyday cooking
+              Groceries for everyday cooking
             </h1>
             <p className="mt-3 max-w-[40ch] leading-relaxed text-ink/75 sm:mt-4 sm:text-lg">
-              Start with our filled masala box: the seven spices most dishes need, in steel.
-              <span className="max-sm:hidden"> Or buy any one of them by the jar.</span>
+              Spices, daal, ghee, dry fruits and rice, in one order. Start with our filled masala box, the seven spices most dishes need.
+              <span className="max-sm:hidden"> Or shop by shelf.</span>
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3">
               <button type="button" onClick={() => add(box.slug, boxSize.id)} className="btn btn-primary max-sm:px-4 max-sm:text-[0.9rem] sm:min-h-[3.4rem] sm:px-[1.9rem]">
                 Add the box, {formatPKR(boxSize.price)}
               </button>
               <Link href="/shop" className="btn btn-secondary max-sm:px-4 max-sm:text-[0.9rem] sm:min-h-[3.4rem] sm:px-[1.9rem]">
-                Shop all spices
+                Shop all products
               </Link>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[0.84rem] font-semibold text-ink/80 max-sm:hidden">

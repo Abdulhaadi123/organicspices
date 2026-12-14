@@ -1,6 +1,6 @@
 import { BlendsFeature } from "@/components/home/BlendsFeature";
 import { Collections } from "@/components/home/Collections";
-import { Chai, Freshness, GroundSpices, WholeSpices } from "@/components/home/Films";
+import { Chai, Daal, DryFruits, Freshness, Ghee, GroundSpices, WholeSpices } from "@/components/home/Films";
 import { FaqTeaser } from "@/components/home/FaqTeaser";
 import { Favourites } from "@/components/home/Favourites";
 import { Finale } from "@/components/home/Finale";
@@ -9,7 +9,8 @@ import { HeatLadder } from "@/components/home/HeatLadder";
 import { Hero } from "@/components/home/Hero";
 import { JournalTeaser } from "@/components/home/JournalTeaser";
 import { Offers } from "@/components/home/Offers";
-import { ProductTabs } from "@/components/home/ProductTabs";
+import { PantryTabs, ProductTabs } from "@/components/home/ProductTabs";
+import { Shelves } from "@/components/home/Shelves";
 import { Resources } from "@/components/home/Resources";
 import { SpiceFinder } from "@/components/home/SpiceFinder";
 import { Statement } from "@/components/home/Statement";
@@ -22,6 +23,7 @@ export default function HomePage() {
     <>
       <Hero />
       <TrustBar />
+      <Shelves />
       <Favourites />
       <Statement />
       <WholeSpices />
@@ -30,9 +32,13 @@ export default function HomePage() {
       <HeatLadder />
       <GroundSpices />
       <BlendsFeature />
+      <DryFruits />
+      <PantryTabs />
+      <Daal />
       <GiftSets />
       <Chai />
       <Collections />
+      <Ghee />
       <JournalTeaser />
       <Freshness />
       <Offers />

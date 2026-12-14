@@ -1,4 +1,4 @@
-/** One sentence set large on a red band, with the spices themselves standing in for words. */
+/** One sentence set large on a red band, with the food itself standing in for words. */
 import Image from "next/image";
 import Link from "next/link";
 
@@ -15,14 +15,14 @@ export function Statement() {
     <section aria-labelledby="statement-title" className="bg-chilli text-paper">
       <div className="page py-[clamp(4rem,9vw,8.5rem)]">
         <h2 id="statement-title" className="max-w-[21ch] font-display text-[clamp(2.2rem,6.1vw,5.9rem)] font-extrabold leading-[1.04] tracking-[-0.038em] sm:max-w-[23ch]">
-          Whole spices for the shelf, <Bowl src="/products/green-cardamom-bowl.webp" /> ground for the week, <Bowl src="/products/turmeric-powder-bowl.webp" /> and blends for the dish you cook the same way every time. <Bowl src="/products/garam-masala-bowl.webp" />
+          Spices for the pot, <Bowl src="/products/turmeric-powder-bowl.webp" /> daal and rice for the table, <Bowl src="/products/masoor-daal-bowl.webp" /> ghee and dry fruits for the day. <Bowl src="/products/almonds-bowl.webp" />
         </h2>
         <div className="mt-10 flex flex-wrap items-center gap-x-9 gap-y-4 lg:mt-14">
           <Link href="/shop" className="inline-flex min-h-[3.4rem] items-center rounded-md bg-paper px-8 font-bold text-ink transition-colors hover:bg-ink hover:text-paper">
-            Shop all spices
+            Shop all products
           </Link>
-          <Link href="/guide" className="font-semibold underline decoration-paper/60 underline-offset-[0.35em] hover:decoration-paper">
-            Open the spice guide
+          <Link href="/collections" className="font-semibold underline decoration-paper/60 underline-offset-[0.35em] hover:decoration-paper">
+            Shop by what you cook
           </Link>
         </div>
       </div>

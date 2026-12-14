@@ -9,7 +9,7 @@ import { GUIDE } from "@/data/guide";
 import { HEAT_LABEL, PRODUCTS, type CategoryId } from "@/data/products";
 
 const ROWS = PRODUCTS.filter((p) => GUIDE[p.slug]);
-const TABS: { id: "all" | CategoryId; label: string }[] = [{ id: "all", label: "All" }, ...CATEGORIES.filter((c) => c.id !== "gifts").map((c) => ({ id: c.id, label: c.name }))];
+const TABS: { id: "all" | CategoryId; label: string }[] = [{ id: "all", label: "All" }, ...CATEGORIES.filter((c) => c.id === "whole" || c.id === "ground" || c.id === "blends").map((c) => ({ id: c.id, label: c.name }))];
 
 /** Every spice with its taste and the moment to add it. Filter by type or search by name. */
 export function GuideList() {

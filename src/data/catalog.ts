@@ -14,6 +14,11 @@ export const CATEGORIES: Category[] = [
   { id: "whole", name: "Whole spices", short: "Seeds, pods, bark and leaves", intro: "Whole spices hold their aroma longer than ground ones. Toast, crush or grind them as you cook.", image: "/categories/whole.webp", wash: "#e2e5cf" },
   { id: "ground", name: "Ground spices", short: "Ready to use powders", intro: "The powders behind everyday cooking. Buy smaller jars and use them while the colour and aroma are strong.", image: "/categories/ground.webp", wash: "#f5e3b5" },
   { id: "blends", name: "Masala blends", short: "Balanced mixes", intro: "Blends mixed in set proportions, so a dish tastes the same every time you make it.", image: "/categories/blends.webp", wash: "#ebd8c8" },
+  { id: "dryfruits", name: "Dry fruits and nuts", short: "Nuts, dates, figs and raisins", intro: "Nuts and dried fruit by weight, in closed jars. Keep the lid on and the jar cool and they stay crisp for months.", image: "/categories/dryfruits.webp", wash: "#eee0cc" },
+  { id: "pulses", name: "Daal and pulses", short: "Lentils, beans and chickpeas", intro: "Everyday daals and whole pulses. Rinse before cooking, and soak the larger beans and chickpeas overnight.", image: "/categories/pulses.webp", wash: "#efe2c4" },
+  { id: "ghee", name: "Ghee and oils", short: "Ghee, and oils for the pan and the table", intro: "Ghee for tadka and parathas, and oils for frying, pickling and salads.", image: "/categories/ghee.webp", wash: "#f2e5b6" },
+  { id: "rice", name: "Rice and flour", short: "Basmati, atta, besan and sooji", intro: "Rice and flours for the everyday table, packed in kraft paper bags from one kilo up to the family size.", image: "/categories/rice.webp", wash: "#eaded0" },
+  { id: "tea", name: "Tea, sugar and honey", short: "Chai patti, jaggery and honey", intro: "Loose tea for the morning pot, and sugar, jaggery and honey to sweeten it.", image: "/categories/tea.webp", wash: "#e8e3d2" },
   { id: "gifts", name: "Gift sets", short: "Boxes and jar sets", intro: "Matching jars and a filled masala box, for weddings, Eid and new homes.", image: "/categories/gifts.webp", wash: "#e3e0da" },
 ];
 
@@ -94,6 +99,24 @@ export const COLLECTIONS: Collection[] = [
     products: ["chaat-masala", "amchur-powder", "black-pepper-powder", "cumin-powder", "red-chilli-powder", "cumin-seed"],
     image: "/products/chaat-masala.webp",
     wash: "#efe0c6",
+  },
+  {
+    slug: "daal-rice-and-roti",
+    name: "Daal, rice and roti",
+    summary: "The everyday table",
+    intro: "Daal, rice and fresh rotis make most weekday dinners. Start with a daal, add ghee for the tadka and finish with the spices below.",
+    products: ["masoor-daal", "toor-daal", "basmati-rice", "atta", "desi-ghee", "turmeric-powder", "cumin-seed", "red-chilli-powder"],
+    image: "/products/masoor-daal.webp",
+    wash: "#efe2c4",
+  },
+  {
+    slug: "sweets-and-desserts",
+    name: "Sweets and desserts",
+    summary: "Halwa, kheer and firni",
+    intro: "Ghee, sooji and besan for the base, and cardamom, nuts and raisins to finish.",
+    products: ["sooji", "besan", "desi-ghee", "green-cardamom", "almonds", "pistachios", "raisins", "jaggery"],
+    image: "/products/pistachios.webp",
+    wash: "#eee0cc",
   },
   {
     slug: "nihari-and-slow-cooking",

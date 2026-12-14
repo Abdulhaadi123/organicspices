@@ -19,8 +19,8 @@ OUT = HERE / "out"
 FILMS = HERE.parent / "public" / "film"
 FPS = 24
 REST_FIRST, REST_LAST, DISSOLVE = 10, 14, 12  # pictures held at the start and the end, and pictures in the dissolve back
-REST_LAST_FOR = {"spoon": 3}  # the spoon is still pouring on its last picture, so it does not hold there
-STILL_AT = {"pour": 0.55, "spoon": 0.7, "chai": 0.97, "jar": 0.95}  # which picture says the most, as a share of the film
+REST_LAST_FOR = {"spoon": 3, "scoop": 3, "stream": 3}  # the spoon is still pouring on its last picture, so it does not hold there
+STILL_AT = {"pour": 0.55, "spoon": 0.7, "chai": 0.97, "jar": 0.95, "scoop": 0.72, "tip": 0.55, "stream": 0.78}  # which picture says the most, as a share of the film
 COUNT = 84
 
 

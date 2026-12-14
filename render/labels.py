@@ -4,7 +4,7 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-from catalog import JARS
+from catalog import JARS, NET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -61,7 +61,7 @@ def label(slug):
         local_y = 330
     if local != name:
         d.text((cx, local_y), local, font=font("serif", 74), fill=band, anchor="mm")
-    d.text((cx, H - 66), "Net weight 100 g", font=font("sans", 34, 500), fill="#5b4c40", anchor="mm")
+    d.text((cx, H - 66), f"Net weight {NET.get(slug, '100 g')}", font=font("sans", 34, 500), fill="#5b4c40", anchor="mm")
     img.save(path)
     return path
 

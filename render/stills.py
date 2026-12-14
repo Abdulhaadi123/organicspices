@@ -14,7 +14,10 @@ import labels
 import lib as L
 import props
 import scene_box
-from catalog import JARS, SETS
+import pantry
+from catalog import CONTAINER, JARS, SETS
+
+pantry.register()
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out" / "stills"
@@ -34,17 +37,29 @@ def settings(w, h, samples=32, bounces=8, exposure=0.55):
 
 
 def make_jar(slug, location=(0.0, 0.0, 0.0), turn=0.0):
-    _, _, _, form, content = JARS[slug]
+    """The product as it is sold: a glass jar, a kraft bag or a glass bottle, standing on z = 0."""
+    name, _, band, form, content = JARS[slug]
     root = L.empty(f"jar_{slug}", location)
     root.rotation_euler = (0, 0, turn)
-    props.jar(parent=root)
-    if form == "whole":
-        props.jar_contents(content, parent=root, seed=len(slug))
+    container = CONTAINER.get(slug, "jar")
+    if container == "pouch":
+        props.pouch(labels.label(slug), band=band, parent=root)
+    elif container == "bottle":
+        props.bottle(props.liquid_mat(f"oil_{slug}", *content), parent=root)
+        props.label(labels.label(slug), z0=0.42, z1=1.32, radius=props.BOTTLE_R, parent=root)
     else:
-        props.jar_powder(*content, parent=root, seed=len(slug))
-    props.label(labels.label(slug), parent=root)
-    lid = props.lid("brass", parent=root)
-    lid.location = (0, 0, 1.97)
+        props.jar(parent=root)
+        if form == "whole":
+            props.jar_contents(content, parent=root, seed=len(slug))
+        elif form == "powder":
+            props.jar_powder(*content, parent=root, seed=len(slug))
+        elif form == "cream":
+            props.jar_powder(*content, parent=root, seed=len(slug), material=props.cream_mat(f"cream_{slug}", *content), settle_k=0.45)
+        else:
+            props.jar_powder(*content, parent=root, seed=len(slug), material=props.liquid_mat(f"honey_{slug}", *content, glow=0.12), settle_k=0.0)
+        props.label(labels.label(slug), parent=root)
+        lid = props.lid("brass", parent=root)
+        lid.location = (0, 0, 1.97)
     return root
 
 
@@ -53,11 +68,14 @@ def scatter_for(slug, count, spot, seed=4):
     if form == "whole":
         fewer = {"cinnamon": 2, "chili": 2, "bay": 2, "anise": 3}.get(content, count)
         fill.loose(content, fewer, spot, seed=seed)
-    else:
+    elif form == "powder":
         m = L.powder_mat(f"loose_{slug}", *content)
         centre = spot(random.Random(seed))
         L.mound(0.42, 0.27, m, seed=seed, rings=60, around=120, location=(centre[0], centre[1], 0), lumps=1.3)
         L.grains(220, m, lambda r: (centre[0] + r.gauss(0, 0.34), centre[1] + r.gauss(0, 0.2), 0.008), seed=seed, size=0.013)
+
+
+CAMERAS = {"jar": ((0, -9.2, 3.3), (0, 0, 1.12)), "pouch": ((0, -10.6, 3.9), (0, 0, 1.38)), "bottle": ((0, -9.6, 3.4), (0, 0, 1.2))}
 
 
 def pack(slug):
@@ -65,13 +83,20 @@ def pack(slug):
     L.shadow_floor()
     make_jar(slug)
     form = JARS[slug][3]
+    container = CONTAINER.get(slug, "jar")
     if form == "whole":
         big = JARS[slug][4] in ("cinnamon", "chili", "bay")
-        scatter_for(slug, 7, lambda r: (r.uniform(0.75, 1.05) * r.choice((-1, 1)), r.uniform(-1.0, -0.5)) if not big else (r.choice((-0.95, 0.95)), r.uniform(-1.0, -0.7)))
-    else:
-        scatter_for(slug, 0, lambda r: (0.95, -0.85))
+        if container == "jar" and JARS[slug][4] not in ("jaggery",):
+            spot = (lambda r: (r.uniform(0.75, 1.05) * r.choice((-1, 1)), r.uniform(-1.0, -0.5))) if not big else (lambda r: (r.choice((-0.95, 0.95)), r.uniform(-1.0, -0.7)))
+        else:
+            spot = lambda r: (r.uniform(0.8, 1.15) * r.choice((-1, 1)), r.uniform(-1.1, -0.6))
+        size = props.SIZE.get(JARS[slug][4], 0.2)
+        scatter_for(slug, 7 if size >= 0.2 else min(150, int(7 * (0.2 / size) ** 1.5)), spot)
+    elif form == "powder":
+        scatter_for(slug, 0, lambda r: (1.05, -0.9))
     L.studio_light(target=(0, 0, 1.2))
-    L.camera((0, -9.2, 3.3), (0, 0, 1.12), lens=85, fstop=2.0)
+    pos, tgt = CAMERAS[container]
+    L.camera(pos, tgt, lens=85, fstop=2.0)
     L.render(OUT / f"pack-{slug}.png")
 
 
@@ -81,10 +106,21 @@ def bowl_scene(slug):
     r, d = 1.42, 0.66
     props.bowl(r, d)
     if form == "whole":
-        core = L.organic("bowl_core", stops=[(0.4, "#1c120c"), (0.62, "#2c1d13")], roughness=0.9, bump=0, vary=0)
+        col = props.CORE.get(content, "#1c120c")
+        core = L.organic("bowl_core", stops=[(0.4, col), (0.62, col)], roughness=0.9, bump=0, vary=0)
         L.revolve("core", [(0.001, 0.1), (0.7 * r, 0.14), (0.86 * r, 0.55 * d), (0.001, 0.62 * d)], core, segments=64)
         big = content in ("cinnamon", "chili", "bay")
         fill.whole(content, 0.9 * r if not big else 0.7 * r, 0.52 * d if not big else 0.66 * d, 0.5 if not big else 0.46, seed=len(slug))
+    elif form in ("cream", "liquid"):
+        m = props.cream_mat(f"bowl_{slug}", *content) if form == "cream" else props.liquid_mat(f"bowl_{slug}", *content)
+        top = 0.9 * d
+        L.revolve("base", [(0.001, 0.12), (0.7 * r, 0.16), (0.9 * r, 0.7 * d), (0.935 * r, top), (0.001, top - 0.01)], m, segments=96)
+        if form == "cream":
+            L.mound(0.9 * r, 0.1, m, seed=len(slug), rings=60, around=160, location=(0, 0, top - 0.02), lumps=0.5)
+        spoon = props.spoon()
+        spoon.scale = (0.9,) * 3
+        spoon.location = (0.24, -0.2, 0.92 if form == "cream" else 0.9)
+        spoon.rotation_euler = (0.0, -0.2, 0.55)
     else:
         m = L.powder_mat(f"bowl_{slug}", *content)
         L.revolve("base", [(0.001, 0.12), (0.7 * r, 0.16), (0.9 * r, 0.7 * d)], m, segments=96)
@@ -97,8 +133,9 @@ def bowl_scene(slug):
         spoon.rotation_euler = (0.0, -0.2, 0.55)
     ring = lambda rnd: ((lambda a, k: (math.cos(a) * k, math.sin(a) * k))(rnd.uniform(-2.9, 0.35), rnd.uniform(1.8, 2.4)))
     if form == "whole":
-        scatter_for(slug, 9, ring)
-    else:
+        size = props.SIZE.get(content, 0.2)
+        scatter_for(slug, 9 if size >= 0.2 else min(140, int(9 * (0.2 / size) ** 1.5)), ring)
+    elif form == "powder":
         m = L.powder_mat(f"bowl_{slug}", *content)
         L.grains(380, m, lambda rnd: (rnd.gauss(1.55, 0.35), rnd.gauss(-1.15, 0.3), 0.008), size=0.014)
     L.studio_light(target=(0, 0, 0.6))
@@ -111,6 +148,8 @@ def bowl(slug):
     L.render(OUT / f"bowl-{slug}.png")
     big = JARS[slug][4] in ("cinnamon", "chili", "bay", "anise")
     k = 1.55 if big else 1.0
+    if JARS[slug][4] in pantry.KINDS:  # nuts are big and lentils small: stand the camera off to suit
+        k = min(1.55, max(0.7, 0.55 + 2.6 * props.SIZE[JARS[slug][4]]))
     target = Vector((0.1, -0.15, 0.9))
     cam.location = target + Vector((0.6, -2.7, 2.3)) * k
     L.look_at(cam, target)
@@ -170,13 +209,24 @@ def category(name):
         d = r * 0.46
         props.bowl(r, d, location=(x, y, 0))
         if form == "whole":
-            core = L.organic("cat_core", stops=[(0.4, "#1c120c"), (0.62, "#2c1d13")], roughness=0.9, bump=0, vary=0)
+            col = props.CORE.get(content, "#1c120c")
+            core = L.organic("cat_core", stops=[(0.4, col), (0.62, col)], roughness=0.9, bump=0, vary=0)
             L.revolve("core", [(0.001, 0.08), (0.7 * r, 0.11), (0.86 * r, 0.55 * d), (0.001, 0.62 * d)], core, segments=48).location = (x, y, 0)
             fill.whole(content, 0.9 * r, 0.52 * d, 0.4, seed=seed, centre=(x, y))
+        elif form in ("cream", "liquid"):
+            m = props.cream_mat(f"cat_{slug}", *content) if form == "cream" else props.liquid_mat(f"cat_{slug}", *content)
+            top = 0.9 * d
+            L.revolve("base", [(0.001, 0.1), (0.7 * r, 0.12), (0.9 * r, 0.7 * d), (0.935 * r, top), (0.001, top - 0.01)], m, segments=72).location = (x, y, 0)
+            if form == "cream":
+                L.mound(0.9 * r, 0.09, m, seed=seed, rings=60, around=140, location=(x, y, top - 0.02), lumps=0.5)
         else:
             m = L.powder_mat(f"cat_{slug}", *content)
             L.revolve("base", [(0.001, 0.1), (0.7 * r, 0.12), (0.9 * r, 0.7 * d)], m, segments=72).location = (x, y, 0)
             L.mound(0.905 * r, 0.46 * r, m, seed=seed, rings=90, around=180, location=(x, y, 0.69 * d), lumps=1.4)
+
+    def loose(slug, count, x, y, spread, seed=1):
+        """Pieces of a pantry food lying on the stone."""
+        fill.loose(JARS[slug][4], count, lambda q: (x + q.gauss(0, spread), y + q.gauss(0, spread)), seed=seed)
 
     def strew(kind, count, x, y, spread):
         heights = {"pepper": 0.085, "cardamom": 0.09, "clove": 0.06, "anise": 0.055, "cinnamon": 0.12, "chili": 0.09, "bay": 0.04, "cumin": 0.03, "coriander": 0.07}
@@ -216,6 +266,44 @@ def category(name):
         strew("pepper", 26, -0.7, -2.2, 0.38)
         strew("cumin", 60, 1.25, -2.15, 0.4)
         strew("bay", 2, 0.05, 2.55, 0.25)
+    elif name == "dryfruits":
+        dish("almonds", -0.75, 1.5, 1.55, 3)
+        dish("pistachios", 1.45, -0.1, 1.2, 4)
+        dish("dates", -1.0, -1.75, 1.15, 5)
+        loose("walnuts", 4, 1.75, 2.15, 0.3, 6)
+        loose("cashews", 7, 1.2, -2.35, 0.35, 7)
+        loose("raisins", 18, -2.3, 0.1, 0.35, 8)
+        loose("almonds", 4, 0.3, 0.2, 0.4, 9)
+    elif name == "pulses":
+        dish("masoor-daal", -0.85, 1.45, 1.5, 3)
+        dish("kabuli-chana", 1.4, -0.1, 1.25, 4)
+        dish("red-kidney-beans", -1.0, -1.75, 1.12, 5)
+        loose("moong-daal", 40, 1.7, 2.1, 0.4, 6)
+        loose("kala-chana", 12, 1.3, -2.35, 0.4, 7)
+        loose("masoor-daal", 30, -2.3, -0.2, 0.35, 8)
+    elif name == "ghee":
+        dish("desi-ghee", -0.7, 1.4, 1.6, 3)
+        dish("mustard-oil", 1.45, -0.2, 1.2, 4)
+        dish("coconut-oil", -1.0, -1.75, 1.1, 5)
+        spoon = props.spoon()
+        spoon.location = (1.4, 2.3, 0.2)
+        spoon.rotation_euler = (0.0, -0.06, 0.5)
+        strew("cumin", 40, 1.2, -2.3, 0.35)
+        strew("chili", 2, 2.2, 1.1, 0.2)
+    elif name == "rice":
+        dish("basmati-rice", -0.8, 1.45, 1.55, 3)
+        dish("atta", 1.4, -0.1, 1.25, 4)
+        dish("besan", -1.0, -1.75, 1.15, 5)
+        loose("basmati-rice", 60, 1.7, 2.1, 0.45, 6)
+        
+    elif name == "tea":
+        dish("black-tea", -0.8, 1.45, 1.55, 3)
+        dish("jaggery", 1.4, -0.1, 1.2, 4)
+        dish("honey", -1.0, -1.75, 1.15, 5)
+        loose("green-tea", 30, 1.6, 2.2, 0.4, 6)
+        loose("black-tea", 40, 1.3, -2.35, 0.4, 7)
+        loose("jaggery", 3, -2.3, 0.1, 0.3, 8)
+        strew("cardamom", 5, 0.4, 0.2, 0.4)
     else:  # gifts: three jars laid down side by side
         for k, (slug, x, tilt) in enumerate([("green-cardamom", -1.7, 0.07), ("turmeric-powder", 0.05, -0.03), ("cinnamon-quills", 1.8, 0.05)]):
             jar = make_jar(slug, (x, -1.05, 0.8))
@@ -233,7 +321,7 @@ def jobs():
     out = [("pack", s, f"pack-{s}") for s in JARS]
     out += [("set", s, f"set-{s}") for s in SETS]
     out.append(("box", "masala-box", "set-masala-box-top"))
-    out += [("cat", c, f"cat-{c}") for c in ("whole", "ground", "blends", "gifts")]
+    out += [("cat", c, f"cat-{c}") for c in ("whole", "ground", "blends", "gifts", "dryfruits", "pulses", "ghee", "rice", "tea")]
     out += [("bowl", s, f"macro-{s}") for s in JARS]
     return out
 

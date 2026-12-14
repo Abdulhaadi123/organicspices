@@ -103,14 +103,14 @@ def lid(style="brass", parent=None):
     return L.revolve("lid", profile, m, segments=600, parent=parent, deform=knurl)
 
 
-def label(texture_path, z0=0.5, z1=1.4, sweep=142.0, full=250.0, parent=None):
+def label(texture_path, z0=0.5, z1=1.4, sweep=142.0, full=250.0, parent=None, radius=None):
     """A paper label wrapped round the front of the jar (the front faces -Y)."""
     m = L.image_mat("label", texture_path, roughness=0.62)
     segs, rows = 120, 2
     a_mid = -math.pi / 2
     half = math.radians(sweep) / 2
     verts, faces, uvs = [], [], []
-    r = JAR_R + 0.006
+    r = (radius or JAR_R) + 0.006
     for i in range(segs + 1):
         a = a_mid - half + 2 * half * i / segs
         for j in range(rows):
@@ -148,12 +148,17 @@ def _inside(mesh, x, y, z, q, scale, limit=0.728):
     return x, y, z
 
 
+SIZE = {"pepper": 0.15, "cardamom": 0.17, "cumin": 0.09, "fennel": 0.11, "coriander": 0.15, "clove": 0.14, "cinnamon": 0.0, "anise": 0.38, "chili": 0.0, "bay": 0.0}
+CORE = {"pepper": "#241811", "cardamom": "#5c6a2b", "cumin": "#6d4f24", "fennel": "#6c6a2e", "coriander": "#80592c", "clove": "#2c1209", "anise": "#3a1a0c", "cinnamon": "#3a1a0c", "chili": "#3a0a04", "bay": "#3a431b"}
+ELONG = {"cumin", "fennel", "cardamom", "clove"}  # long pieces that tumble about in a jar
+
+
 def jar_contents(kind, fill=1.72, seed=5, parent=None):
     """Whole spice packed against the glass (only the layers you can see are real pieces)."""
     rnd = random.Random(seed)
-    size = {"pepper": 0.15, "cardamom": 0.17, "cumin": 0.09, "fennel": 0.11, "coriander": 0.15, "clove": 0.14, "cinnamon": 0.0, "anise": 0.38, "chili": 0.0, "bay": 0.0}[kind]
+    size = SIZE[kind]
     out = []
-    core_col = {"pepper": "#241811", "cardamom": "#5c6a2b", "cumin": "#6d4f24", "fennel": "#6c6a2e", "coriander": "#80592c", "clove": "#2c1209", "anise": "#3a1a0c", "cinnamon": "#3a1a0c", "chili": "#3a0a04", "bay": "#3a431b"}[kind]
+    core_col = CORE[kind]
     if kind == "cinnamon":
         for i in range(34):
             r = math.sqrt(rnd.random()) * 0.6
@@ -174,12 +179,13 @@ def jar_contents(kind, fill=1.72, seed=5, parent=None):
         return out
     core = L.organic(f"core_{kind}", stops=[(0.4, core_col), (0.65, core_col)], roughness=0.9, bump=0, vary=0)
     L.revolve("core", [(0.001, 0.08), (0.58, 0.08), (0.6, fill - 0.2), (0.001, fill - 0.1)], core, segments=48, parent=parent)
-    step = size * (0.78 if kind != "anise" else 0.55)
+    dense = size > 0.25 and kind != "anise"
+    step = size * (0.78 if kind != "anise" else 0.55) * (0.74 if dense else 1.0)
     z = 0.07 + size * 0.45
     i = 0
     while z < fill:
         top = z > fill - step * 2.2
-        for ring_r in (0.74 - size * 0.5, 0.74 - size * 1.35) if not top else [0.74 - size * 0.5 - k * step for k in range(int((0.74 - size * 0.5) / step) + 1)]:
+        for ring_r in ((0.74 - size * 0.5, 0.74 - size * 1.35, 0.74 - size * 2.15) if dense else (0.74 - size * 0.5, 0.74 - size * 1.35)) if not top else [0.74 - size * 0.5 - k * step for k in range(int((0.74 - size * 0.5) / step) + 1)]:
             if ring_r <= 0.02:
                 continue
             n = max(1, int(TAU * ring_r / step))
@@ -187,7 +193,7 @@ def jar_contents(kind, fill=1.72, seed=5, parent=None):
                 a = TAU * k / n + rnd.uniform(-0.5, 0.5) * step / ring_r + z * 7
                 rr = ring_r + rnd.uniform(-0.3, 0.1) * size
                 q = L.random_quat(rnd)
-                if kind in ("cumin", "fennel", "cardamom", "clove"):
+                if kind in ELONG:
                     q = Euler((rnd.uniform(-1.6, 1.6), rnd.uniform(-1.6, 1.6), rnd.uniform(0, TAU))).to_quaternion()
                 if kind == "anise":
                     q = (Euler((0, 0, a + math.pi / 2)).to_matrix() @ Euler((math.pi / 2 + rnd.uniform(-0.5, 0.5), rnd.uniform(-1, 1), 0)).to_matrix()).to_quaternion()
@@ -200,14 +206,14 @@ def jar_contents(kind, fill=1.72, seed=5, parent=None):
     return out
 
 
-def jar_powder(base, light, dark, fill=1.7, parent=None, seed=2):
-    """Ground spice settled in the jar, with a soft uneven top."""
-    m = L.powder_mat(f"jar_powder_{base}", base, light, dark)
+def jar_powder(base, light, dark, fill=1.7, parent=None, seed=2, material=None, settle_k=1.0):
+    """Ground spice settled in the jar, with a soft uneven top. `material` swaps in ghee or honey; `settle_k` 0 gives a level top."""
+    m = material or L.powder_mat(f"jar_powder_{base}", base, light, dark)
     off = Vector((seed * 3.1, seed, 0))
 
     def settle(v, a, r, z):
         if z > fill - 0.25:
-            v = Vector((v.x, v.y, v.z + 0.09 * noise.noise(Vector((v.x * 2.2, v.y * 2.2, 0)) + off) + 0.02 * noise.noise(Vector((v.x * 9, v.y * 9, 0)) + off)))
+            v = Vector((v.x, v.y, v.z + settle_k * (0.09 * noise.noise(Vector((v.x * 2.2, v.y * 2.2, 0)) + off) + 0.02 * noise.noise(Vector((v.x * 9, v.y * 9, 0)) + off))))
         return v
 
     profile = [(0.001, 0.07), (0.6, 0.07), (0.715, 0.1), (0.736, 0.18)]
@@ -329,3 +335,173 @@ def dabba():
     L.revolve("lid_top", lid_profile, steel, segments=220, parent=lid_root)
     L.revolve("lid_under", [(R + 0.045, -0.2), (R + 0.015, -0.19), (R - 0.02, 0.04), (R - 0.1, 0.085), (0.001, 0.12)], brushed, segments=160, parent=lid_root)
     return root, lid_root, centres
+
+
+# --------------------------------------------------------------------------------------------- pouch and bottle
+
+
+def _glow(m, colour, strength):
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Emission Color"].default_value = L.lin(colour)
+    b.inputs["Emission Strength"].default_value = strength
+    return m
+
+
+def cream_mat(name, base, light, dark):
+    """Ghee or coconut oil set solid: soft, a little grainy, and lit from within."""
+    if name in L._MATS:
+        return L._MATS[name]
+    m = L.organic(name, stops=[(0.34, dark), (0.52, base), (0.7, light)], scale=6, roughness=0.3, bump=0.22, bump_scale=70, vary=0.0, specular=0.5, sss=0.5, coat=0.4)
+    return _glow(m, base, 0.12)
+
+
+def liquid_mat(name, base, light, dark, glow=0.16):
+    """Honey or cooking oil in a jar or bottle: clear amber, deep where it is thick and bright where it is thin, with a
+    hard gloss on top. Its colour follows the angle you look at it, which is what light through a liquid does."""
+    if name in L._MATS:
+        return L._MATS[name]
+    m, nt, bsdf = L._nodes(name)
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.38
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    els.new(0.5)
+    for el, (pos, col) in zip(els, [(0.0, light), (0.55, base), (1.0, dark)]):
+        el.position = pos
+        el.color = L.lin(col)
+    nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = glow
+    bsdf.inputs["Roughness"].default_value = 0.03
+    bsdf.inputs["Coat Weight"].default_value = 1.0
+    bsdf.inputs["Coat Roughness"].default_value = 0.02
+    bsdf.inputs["Specular IOR Level"].default_value = 0.8
+    L._MATS[name] = m
+    return m
+
+
+def _kraft():
+    return L.organic("kraft", stops=[(0.3, "#bb9764"), (0.55, "#cdab7a"), (0.76, "#dcc190")], scale=40, roughness=0.82, bump=0.22, bump_scale=140, vary=0.0, specular=0.2)
+
+
+POUCH = dict(w=1.8, d=0.82, h=2.95)
+
+
+def pouch_depth(u, v):
+    """Half thickness of the bag at (across u in -1..1, up v in 0..1): full at the foot, flat where it is sealed."""
+    belly = max(0.0, 1 - abs(u) ** 2.3) ** 0.6
+    g = (1.0 + 0.2 * math.sin(math.pi * min(1.0, v / 0.62))) * (1 - smooth(0.58, 0.93, v))
+    return POUCH["d"] / 2 * belly * g + 0.012
+
+
+def smooth(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def _sheet(name, material, side, nu, nv, v0, v1, u_range=(-1.0, 1.0), lift=0.0, uv=None, parent=None, seed=3):
+    """One face of the bag: a grid over (u, v), pushed out by the bag's thickness and a little paper crinkle."""
+    off = Vector((seed, seed * 2.1, 0))
+    verts, faces = [], []
+    for j in range(nv + 1):
+        v = v0 + (v1 - v0) * j / nv
+        for i in range(nu + 1):
+            u = u_range[0] + (u_range[1] - u_range[0]) * i / nu
+            half_w = POUCH["w"] / 2 * (1 - 0.14 * smooth(0.3, 0.93, v))
+            crinkle = (0.012 + 0.03 * smooth(0.45, 0.9, v)) * noise.noise(Vector((u * 2.6, v * 6, 0)) + off) + 0.004 * noise.noise(Vector((u * 9, v * 20, 0)) + off)
+            y = side * (pouch_depth(u, v) + crinkle * (1 - smooth(0.7, 0.95, v)) + lift)
+            verts.append((u * half_w, y, v * POUCH["h"]))
+    for j in range(nv):
+        for i in range(nu):
+            a = j * (nu + 1) + i
+            f = (a, a + 1, a + nu + 2, a + nu + 1)
+            faces.append(f if side < 0 else tuple(reversed(f)))
+    o = L.mesh_obj(name, verts, faces, material, parent=parent)
+    if uv:
+        layer = o.data.uv_layers.new(name="UVMap")
+        for poly in o.data.polygons:
+            for li in poly.loop_indices:
+                co = o.data.vertices[o.data.loops[li].vertex_index].co
+                layer.data[li].uv = uv(co)
+    return o
+
+
+def pouch(label_path, band="#7a5a2a", parent=None):
+    """A stand-up kraft paper bag with its top folded over and taped, a paper band printed on the front."""
+    kraft = _kraft()
+    h, w = POUCH["h"], POUCH["w"]
+    for side, nm in ((-1, "front"), (1, "back")):
+        _sheet(f"bag_{nm}", kraft, side, 60, 70, 0.0, 0.93, parent=parent)
+    # flat base
+    base = L.revolve("bag_base", [(0.001, 0.0), (1.0, 0.0)], kraft, segments=64, parent=parent)
+    base.scale = (w / 2 * 0.985, POUCH["d"] / 2 * 1.03, 1.0)
+    # the band
+    m = L.image_mat("bag_label", label_path, roughness=0.62)
+    u0, u1, v0, v1 = -0.84, 0.84, 0.3, 0.3 + (w * 0.84 / 2.14) / h
+    _sheet("bag_label", m, -1, 40, 8, v0, v1, u_range=(u0, u1), lift=0.006, uv=lambda co: (0.5 + co.x / (0.84 * w / 2) * 0.284, (co.z / h - v0) / (v1 - v0)), parent=parent)
+    # the fold: a thick rolled strip across the top, with a coloured tape on it
+    fold_w = w * 0.86
+    fold = L.mesh_obj("bag_fold", *_box(fold_w, 0.2, 0.34, bevel=0.08), kraft, parent=parent)
+    fold.location = (0, 0, h * 0.93 + 0.08)
+    fold.rotation_euler = (0.04, 0, 0)
+    tape = L.mesh_obj("bag_tape", *_box(fold_w * 1.01, 0.236, 0.075, bevel=0.012), L.organic(f"tape_{band}", stops=[(0.4, band), (0.6, band)], roughness=0.55, bump=0, vary=0), parent=parent)
+    tape.location = (0, 0, h * 0.93 + 0.08)
+    tape.rotation_euler = (0.04, 0, 0)
+    return base
+
+
+def _box(sx, sy, sz, bevel=0.03, nb=5):
+    """A rounded block as (verts, faces)."""
+    verts, faces = [], []
+    n = 4 * nb
+    ring = []
+    for k in range(n):
+        a = TAU * k / n
+        # superellipse in the xy plane
+        c, s = math.cos(a), math.sin(a)
+        e = 0.35
+        x = math.copysign(abs(c) ** e, c) * sx / 2
+        y = math.copysign(abs(s) ** e, s) * sy / 2
+        ring.append((x, y))
+    levels = [(-sz / 2, 0.82), (-sz / 2 + bevel, 1.0), (sz / 2 - bevel, 1.0), (sz / 2, 0.82)]
+    for z, k in levels:
+        for x, y in ring:
+            verts.append((x * k, y * k, z))
+    for j in range(len(levels) - 1):
+        for i in range(n):
+            a, b = j * n + i, j * n + (i + 1) % n
+            faces.append((a, b, b + n, a + n))
+    verts.append((0, 0, -sz / 2))
+    verts.append((0, 0, sz / 2))
+    lo, hi = len(verts) - 2, len(verts) - 1
+    for i in range(n):
+        faces.append((lo, (i + 1) % n, i))
+        faces.append((hi, 3 * n + i, 3 * n + (i + 1) % n))
+    return verts, faces
+
+
+BOTTLE_R = 0.64
+BOTTLE_H = 2.45
+
+
+def bottle(liquid, cap="black", fill=1.78, parent=None):
+    """A round glass bottle with a shoulder and a short neck. `liquid` is a material for what is inside."""
+    g = L.glass()
+    outer = [(0.001, 0.0), (BOTTLE_R - 0.12, 0.0), (BOTTLE_R - 0.02, 0.03), (BOTTLE_R, 0.14), (BOTTLE_R, 1.55), (BOTTLE_R - 0.06, 1.85), (0.34, 2.1), (0.255, 2.2), (0.245, 2.42), (0.265, 2.46), (0.255, 2.485)]
+    inner = [(0.225, 2.485), (0.225, 2.2), (0.31, 2.05), (BOTTLE_R - 0.1, 1.8), (BOTTLE_R - 0.06, 1.55), (BOTTLE_R - 0.06, 0.2), (BOTTLE_R - 0.14, 0.09), (0.001, 0.08)]
+    L.revolve("bottle_glass", L.smooth_profile(outer, 4) + L.smooth_profile(inner, 4)[1:], g, segments=128, parent=parent)
+    # what is inside: up to the shoulder, with a flat top
+    L.revolve("bottle_liquid", [(0.001, 0.09), (BOTTLE_R - 0.15, 0.1), (BOTTLE_R - 0.065, 0.22), (BOTTLE_R - 0.062, 1.5), (BOTTLE_R - 0.1, 1.76), (0.001, fill if fill > 1.76 else 1.76)], liquid, segments=96, parent=parent)
+    m = L.metal("cap_black", "#2b2723", roughness=0.34, wear=0.08) if cap == "black" else L.metal("cap_brass", "#c9a05a", roughness=0.3, wear=0.12)
+    cap_profile = [(0.001, 0.0), (0.285, 0.0), (0.3, 0.02), (0.3, 0.38), (0.285, 0.4), (0.001, 0.402)]
+
+    def ridges(v, a, r, z):
+        if 0.05 < z < 0.34 and r > 0.28:
+            k = 1 + 0.01 * (1 if math.sin(a * 60) > 0 else -1)
+            return Vector((v.x * k, v.y * k, v.z))
+        return v
+
+    c = L.revolve("bottle_cap", cap_profile, m, segments=240, parent=parent, deform=ridges)
+    c.location = (0, 0, 2.43)
+    return c

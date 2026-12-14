@@ -4,18 +4,18 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CATEGORIES } from "@/data/catalog";
 
-export const metadata: Metadata = { title: "About us", description: "What Organic Spices sells and how ordering works." };
+export const metadata: Metadata = { title: "About us", description: "What Organic Spices sells, from spices to the everyday pantry, and how ordering works." };
 
 const STEPS = [
-  { title: "Choose whole or ground", text: "Whole spices for longer keeping, powders for speed, blends when you want the same result each time.", image: "/categories/whole.webp" },
-  { title: "Packed in glass", text: "Each spice comes in a clear jar with a sealing lid, so you can see what you have and how much is left.", image: "/products/green-cardamom.webp" },
+  { title: "Choose your shelf", text: "Spices, dry fruits, daal, ghee and oils, rice and flour, tea and honey. Each product page lists what is inside and how to use it.", image: "/categories/pulses.webp" },
+  { title: "Packed to keep", text: "Glass jars with a sealing lid for spices, nuts and daal, kraft bags for rice and flour, and glass bottles for oil.", image: "/products/green-cardamom.webp" },
   { title: "Pay on delivery", text: "Order online without a card. Pay the rider in cash once the parcel is in your hands.", image: "/products/whole-spice-set.webp" },
 ];
 
 const PRINCIPLES = [
   { title: "Say what is inside", text: "Every product page lists the ingredients, the heat level and how the spice is normally used." },
-  { title: "Sell sizes that get used", text: "Jars of 50 g, 100 g and 250 g, so a spice is finished while its aroma is still strong." },
-  { title: "Explain, not only sell", text: "The journal and the spice guide cover how to choose, store and cook with each spice." },
+  { title: "Sell sizes that get used", text: "Spices from 50 g so they are finished while the aroma is strong, and staples up to the family bag." },
+  { title: "Explain, not only sell", text: "The journal and the spice guide cover how to choose, store and cook with what you buy." },
   { title: "Keep buying simple", text: "Cash on delivery, clear delivery charges and free delivery above a set amount." },
 ];
 
@@ -25,10 +25,10 @@ export default function AboutPage() {
       <div className="bg-stone">
         <div className="page grid items-center gap-8 py-10 md:grid-cols-2">
           <div>
-            <h1 className="h-page">A spice shelf you can order online</h1>
-            <p className="mt-4 max-w-[48ch] text-ink/80">Organic Spices brings together the seeds, pods, powders and blends used in home cooking, sold in sizes that suit a household and presented clearly: what is inside, how to use it and how to keep it.</p>
+            <h1 className="h-page">A grocery shelf you can order online</h1>
+            <p className="mt-4 max-w-[48ch] text-ink/80">Organic Spices brings together the spices, daal, dry fruits, ghee, rice and flour used in home cooking, sold in sizes that suit a household and presented clearly: what is inside, how to use it and how to keep it.</p>
             <Link href="/shop" className="btn btn-primary mt-6">
-              Shop all spices
+              Shop all products
             </Link>
           </div>
           <div className="fade-edges relative mx-auto aspect-[4/5] w-full max-w-[26rem]">

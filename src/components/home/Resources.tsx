@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const ITEMS = [
   { icon: BookOpen, title: "Read the journal", text: "Nine short pieces: how to toast spices, make a tadka, keep jars fresh, and cook karahi, tikka and chai.", href: "/journal", cta: "Open the journal" },
-  { icon: ListChecks, title: "Look up any spice", text: "Taste, heat and the moment to add each spice, for every jar on the shelf.", href: "/guide", cta: "Open the spice guide" },
+  { icon: ListChecks, title: "Look up any spice", text: "Taste, heat and the moment to add each spice, for every jar on the spice shelf.", href: "/guide", cta: "Open the spice guide" },
   { icon: Store, title: "Buying in quantity?", text: "Restaurants, shops, weddings and gift orders can send a list and get a quote.", href: "/wholesale", cta: "Send an enquiry" },
 ];
 

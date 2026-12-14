@@ -86,40 +86,72 @@ function Sheet({ children, features, featureTitle, foot }: { children: ReactNode
 
 const productItems = (list: Product[]) => list.slice(0, 6).map((p) => <Item key={p.slug} href={`/product/${p.slug}`} label={p.name} hint={p.local} />);
 
-const FEATURES: Record<CategoryId, string[]> = {
-  whole: ["green-cardamom", "star-anise"],
-  ground: ["turmeric-powder", "red-chilli-powder"],
-  blends: ["garam-masala", "chai-masala"],
-  gifts: ["masala-box", "whole-spice-set"],
+/** What each department panel shows: its shelves, and two products to feature. */
+const DEPARTMENTS: Record<Exclude<MegaId, "shop">, { shelves: CategoryId[]; features: string[]; title: string }> = {
+  spices: { shelves: ["whole", "ground", "blends"], features: ["green-cardamom", "turmeric-powder"], title: "Popular picks" },
+  dryfruits: { shelves: ["dryfruits"], features: ["almonds", "pistachios"], title: "Popular picks" },
+  pulses: { shelves: ["pulses"], features: ["masoor-daal", "red-kidney-beans"], title: "Popular picks" },
+  ghee: { shelves: ["ghee"], features: ["desi-ghee", "olive-oil"], title: "Popular picks" },
+  pantry: { shelves: ["rice", "tea"], features: ["basmati-rice", "honey"], title: "Popular picks" },
 };
 
-function CategoryPanel({ id }: { id: "whole" | "ground" | "blends" }) {
-  const category = CATEGORIES.find((c) => c.id === id)!;
-  const list = inCategory(id);
-  const gifts = inCategory("gifts");
+const shelfCount = (ids: CategoryId[]) => ids.reduce((n, id) => n + inCategory(id).length, 0);
+
+function DepartmentPanel({ id }: { id: Exclude<MegaId, "shop"> }) {
+  const { shelves, features, title } = DEPARTMENTS[id];
+  const first = CATEGORIES.find((c) => c.id === shelves[0])!;
+  const label = shelves.length > 1 ? HEADER_NAV.find((n) => n.id === id)!.label : first.name;
+  const foot = [{ href: `/category/${first.id}`, label: `Shop all ${label.toLowerCase()}` }, { href: "/shop", label: "All products" }];
+  if (shelves.length > 1) {
+    // one column per shelf, then the sets that go with them
+    return (
+      <Sheet features={features} featureTitle={title} foot={foot}>
+        {shelves.map((sid) => {
+          const c = CATEGORIES.find((x) => x.id === sid)!;
+          const list = inCategory(sid);
+          return (
+            <Col key={sid} title={c.name}>
+              <Item href={`/category/${sid}`} label={`All ${c.name.toLowerCase()}`} hint={c.short} count={list.length} />
+              {productItems(list.slice(0, 5))}
+            </Col>
+          );
+        })}
+      </Sheet>
+    );
+  }
+  const list = inCategory(shelves[0]);
+  const rest = list.slice(4);
+  const cooking = COLLECTIONS.filter((c) => c.products.some((s) => list.some((p) => p.slug === s))).slice(0, 5);
   return (
-    <Sheet features={FEATURES[id]} featureTitle="Popular picks" foot={[{ href: `/category/${id}`, label: `Shop all ${category.name.toLowerCase()}` }, { href: "/shop", label: "All products" }]}>
-      <Col title={category.name}>
-        <Item href={`/category/${id}`} label={`All ${category.name.toLowerCase()}`} hint={category.short} count={list.length} />
+    <Sheet features={features} featureTitle={title} foot={foot}>
+      <Col title={first.name}>
+        <Item href={`/category/${first.id}`} label={`All ${first.name.toLowerCase()}`} hint={first.short} count={list.length} />
         {productItems(list.slice(0, 4))}
       </Col>
-      <Col title="Also here">{list.length > 4 ? productItems(list.slice(4)) : productItems(PRODUCTS.filter((p) => p.category === "blends" && p.category !== id))}</Col>
-      <Col title="Sets">{gifts.map((p) => <Item key={p.slug} href={`/product/${p.slug}`} label={p.name} />)}</Col>
+      <Col title="Also here">{productItems(rest)}</Col>
+      <Col title="Cook with it">
+        {cooking.map((c) => (
+          <Item key={c.slug} href={`/collections/${c.slug}`} label={c.name} hint={c.summary} />
+        ))}
+      </Col>
     </Sheet>
   );
 }
 
 function ShopPanel() {
+  const spices = shelfCount(["whole", "ground", "blends"]);
+  const shelves = CATEGORIES.filter((c) => !["whole", "ground", "blends", "gifts"].includes(c.id));
   return (
-    <Sheet features={["masala-box", "green-cardamom"]} featureTitle="Featured" foot={[{ href: "/shop", label: "All products" }, { href: "/shop?offers=1", label: "Current offers" }, { href: "/track-order", label: "Track an order" }]}>
-      <Col title="Shop by">
-        <Item href="/shop" label="All products" hint="The whole shelf, filtered your way." count={PRODUCTS.length} />
-        {CATEGORIES.slice(0, 3).map((c) => (
+    <Sheet features={["almonds", "desi-ghee"]} featureTitle="Featured" foot={[{ href: "/shop", label: "All products" }, { href: "/shop?offers=1", label: "Current offers" }, { href: "/collections", label: "All collections" }, { href: "/track-order", label: "Track an order" }]}>
+      <Col title="Shop by shelf">
+        <Item href="/shop" label="All products" hint="The whole store, filtered your way." count={PRODUCTS.length} />
+        <Item href="/category/whole" label="Spices" hint="Whole, ground and blended." count={spices} />
+        {shelves.map((c) => (
           <Item key={c.id} href={`/category/${c.id}`} label={c.name} hint={c.short} count={inCategory(c.id).length} />
         ))}
       </Col>
       <Col title="Cooking">
-        {COLLECTIONS.map((c) => (
+        {COLLECTIONS.slice(0, 7).map((c) => (
           <Item key={c.slug} href={`/collections/${c.slug}`} label={c.name} hint={c.summary} count={c.products.length} />
         ))}
       </Col>
@@ -131,32 +163,7 @@ function ShopPanel() {
   );
 }
 
-function CollectionsPanel() {
-  return (
-    <>
-      <ul className="grid grid-cols-4 gap-6 px-10 py-9">
-        {COLLECTIONS.map((c) => (
-          <li key={c.slug}>
-            <Link href={`/collections/${c.slug}`} className="group block">
-              <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.25rem] shadow-paper ring-1 ring-ink/5" style={{ background: c.wash }}>
-                <Image src={c.image} alt="" fill sizes="300px" className="object-contain py-2 transition-transform duration-700 ease-out-expo group-hover:scale-105" />
-              </span>
-              <span className="mt-3 block font-display text-[1.1rem] font-bold leading-tight group-hover:text-chilli">{c.name}</span>
-              <span className="mt-1 block text-[0.82rem] text-muted">{c.summary}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="border-t border-line bg-mist/70 px-10 py-4 text-sm">
-        <Link href="/collections" className="group inline-flex items-center gap-2 font-display font-bold hover:text-chilli">
-          All collections <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-        </Link>
-      </div>
-    </>
-  );
-}
-
-const panel = (id: MegaId) => (id === "shop" ? <ShopPanel /> : id === "collections" ? <CollectionsPanel /> : <CategoryPanel id={id} />);
+const panel = (id: MegaId) => (id === "shop" ? <ShopPanel /> : <DepartmentPanel id={id} />);
 
 export function HeaderNav() {
   const pathname = usePathname();
@@ -199,7 +206,7 @@ export function HeaderNav() {
   }, [open]);
 
   return (
-    <nav ref={root} aria-label="Main" className="hidden min-w-0 min-[1100px]:block">
+    <nav ref={root} aria-label="Main" className="hidden min-w-0 min-[1280px]:block">
       <ul className="flex items-center justify-center gap-0.5">
         {HEADER_NAV.map((item) => {
           const isOpen = open === item.id;
@@ -227,7 +234,7 @@ export function HeaderNav() {
           );
         })}
         {PLAIN_NAV.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className="hidden min-[1480px]:block">
             <Link href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 font-display text-[0.92rem] font-bold hover:bg-ink/[0.06]">
               {item.label}
             </Link>

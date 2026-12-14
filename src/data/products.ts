@@ -3,8 +3,10 @@
  * Pictures are rendered from the scripts in /render.
  */
 
-export type CategoryId = "whole" | "ground" | "blends" | "gifts";
-export type SizeId = "50g" | "100g" | "250g" | "set";
+import { GROCERY, SHELF_WASH } from "./grocery";
+
+export type CategoryId = "whole" | "ground" | "blends" | "dryfruits" | "pulses" | "ghee" | "rice" | "tea" | "gifts";
+export type SizeId = "50g" | "100g" | "250g" | "500g" | "1kg" | "2kg" | "5kg" | "10kg" | "20kg" | "250ml" | "500ml" | "1l" | "3l" | "5l" | "set";
 
 export interface Variant {
   id: SizeId;
@@ -35,6 +37,8 @@ export interface Product {
   contents?: string[];
   heat?: 0 | 1 | 2 | 3;
   isNew?: boolean;
+  /** how it is sold, when not in a glass jar */
+  pack?: "pouch" | "bottle";
   images: Picture[];
   /** the soft colour of the card this product stands on */
   wash: string;
@@ -635,7 +639,7 @@ const WASH: Record<string, string> = {
   "grill-spice-set": "#f1d6d0",
 };
 
-export const PRODUCTS: Product[] = [...SINGLES, ...SETS].map((p) => ({ ...p, wash: WASH[p.slug] ?? "#ece4d6" }));
+export const PRODUCTS: Product[] = [...SINGLES, ...GROCERY, ...SETS].map((p) => ({ ...p, wash: WASH[p.slug] ?? SHELF_WASH[p.category] ?? "#ece4d6" }));
 
 const bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
 
@@ -643,7 +647,8 @@ export const getProduct = (slug: string) => bySlug.get(slug);
 
 export const pickProducts = (slugs: string[]) => slugs.map((s) => bySlug.get(s)).filter((p): p is Product => !!p);
 
-export const defaultVariant = (p: Product) => p.variants.find((v) => v.id === "100g") ?? p.variants[0];
+/** The size shown first: the middle one of three, which is 100 g for spices. */
+export const defaultVariant = (p: Product) => p.variants[Math.min(1, p.variants.length - 1)];
 
 export const getVariant = (p: Product, id: string) => p.variants.find((v) => v.id === id);
 

@@ -3,23 +3,30 @@ import { CATEGORIES, COLLECTIONS } from "./catalog";
 /** The header row. Each item opens a panel, like on our Baddie store. */
 export const HEADER_NAV = [
   { id: "shop", label: "Shop", href: "/shop" },
-  { id: "whole", label: "Whole spices", href: "/category/whole" },
-  { id: "ground", label: "Ground", href: "/category/ground" },
-  { id: "blends", label: "Blends", href: "/category/blends" },
-  { id: "collections", label: "Collections", href: "/collections" },
+  { id: "spices", label: "Spices", href: "/category/whole" },
+  { id: "dryfruits", label: "Dry fruits", href: "/category/dryfruits" },
+  { id: "pulses", label: "Daal", href: "/category/pulses" },
+  { id: "ghee", label: "Ghee and oils", href: "/category/ghee" },
+  { id: "pantry", label: "Pantry", href: "/category/rice" },
 ] as const;
 
 /** Plain links beside the menus that open panels. */
-export const PLAIN_NAV = [{ id: "journal", label: "Journal", href: "/journal" }] as const;
+export const PLAIN_NAV = [
+  { id: "collections", label: "Collections", href: "/collections" },
+  { id: "journal", label: "Journal", href: "/journal" },
+] as const;
 
 export type MegaId = (typeof HEADER_NAV)[number]["id"];
 
 /** The full screen menu: every way into the store, with the product shown beside it. */
 export const MENU_LINKS = [
-  { label: "Shop all", href: "/shop", preview: "green-cardamom", line: "Every jar on the shelf, filtered your way." },
-  { label: "Whole spices", href: "/category/whole", preview: "star-anise", line: "Seeds, pods, bark and leaves." },
-  { label: "Ground spices", href: "/category/ground", preview: "turmeric-powder", line: "Ready for the pan." },
-  { label: "Masala blends", href: "/category/blends", preview: "garam-masala", line: "Measured once, the same every time." },
+  { label: "Shop all", href: "/shop", preview: "almonds", line: "Every product, filtered your way." },
+  { label: "Spices", href: "/category/whole", preview: "green-cardamom", line: "Whole spices, powders and masala blends." },
+  { label: "Dry fruits and nuts", href: "/category/dryfruits", preview: "pistachios", line: "Almonds, dates, figs and more, by weight." },
+  { label: "Daal and pulses", href: "/category/pulses", preview: "masoor-daal", line: "Lentils, beans and chickpeas." },
+  { label: "Ghee and oils", href: "/category/ghee", preview: "desi-ghee", line: "For the tadka, the pan and the table." },
+  { label: "Rice and flour", href: "/category/rice", preview: "basmati-rice", line: "Basmati, atta, besan and sooji." },
+  { label: "Tea, sugar and honey", href: "/category/tea", preview: "black-tea", line: "Chai patti, jaggery and honey." },
   { label: "Gift sets", href: "/category/gifts", preview: "masala-box", line: "For a wedding, Eid or a new kitchen." },
   { label: "Collections", href: "/collections", preview: "chai-spice-set", line: "Grouped by what you are cooking." },
   { label: "Journal", href: "/journal", preview: "karahi-masala", line: "Recipes, and guides to buying and storing." },

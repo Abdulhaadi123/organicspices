@@ -1,11 +1,13 @@
 # Organic Spices
 
-An online store for whole spices, ground spices, masala blends and gift sets.
+An online grocery store: whole and ground spices, masala blends, dry fruits and nuts, daal and pulses, ghee and oils,
+rice and flour, tea, sugar and honey, and gift sets.
 
 The home page opens on a steel masala box seen from above on a stone table. It holds still while you scroll and the
-box turns. Further down, four short films play by themselves on a loop, one for each section: a brass pail pouring
-whole spices, a spoon of turmeric, spices falling around a cup of chai, and cardamom filling a jar. They are silent and
-have no controls, and each one only runs while it is on screen. All the pictures and films are 3D renders made by the
+box turns. Further down, seven short films play by themselves on a loop, one for each section: a brass pail pouring
+whole spices, a spoon of turmeric, a spoon lifting almonds, red lentils poured from a jar, a stream of ghee, spices
+falling around a cup of chai, and cardamom filling a jar. They are silent and have no controls, and each one only runs
+while it is on screen. All the pictures and films are 3D renders made by the
 scripts in `render/`.
 
 Built with Next.js, React, TypeScript, Tailwind CSS, GSAP, Lenis, zustand and zod. Fonts: Bricolage Grotesque,
@@ -23,7 +25,8 @@ npm run dev          # http://localhost:3000
 ## What is in it
 
 - Shop with filters (category, cooking, price, heat, offers), sorting and search by English or Urdu name
-- 26 spices and blends and 6 boxes and gift sets, in categories and 8 collections, with a page for every product
+- 68 products on 9 shelves (spices, dry fruits, daal, ghee and oils, rice and flour, tea and honey, gift sets) and 10
+  collections, with a page for every product. Prices are examples
 - A journal with 9 recipes and guides (`src/data/journal.ts`), a spice guide that lists what each spice tastes like and
   when to add it (`src/data/guide.ts`), and a bulk and wholesale enquiry page
 - Home page sections for favourites, a "which spices for my dish" finder, blends, gift sets, the journal and common questions

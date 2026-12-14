@@ -14,6 +14,10 @@ PIECE = {
 }  # fmt: skip
 
 
+# height of a piece's middle above the table when it lies there
+REST = {"pepper": 0.085, "coriander": 0.085, "cardamom": 0.09, "clove": 0.06, "cumin": 0.035, "fennel": 0.05, "anise": 0.055, "cinnamon": 0.12, "chili": 0.09, "bay": 0.05}
+
+
 def whole(kind, radius, base, dome, seed=1, centre=(0.0, 0.0), parent=None):
     """Pieces heaped in a circle of `radius`, starting at height `base` and rising to a soft dome."""
     rnd = random.Random(seed)
@@ -42,10 +46,10 @@ def whole(kind, radius, base, dome, seed=1, centre=(0.0, 0.0), parent=None):
 def loose(kind, count, spot, seed=4, floor=0.0):
     """Pieces scattered on the table. `spot(rnd)` returns (x, y)."""
     rnd = random.Random(seed)
-    flat_z = {"pepper": 0.085, "coriander": 0.085, "cardamom": 0.09, "clove": 0.06, "cumin": 0.035, "fennel": 0.05, "anise": 0.055, "cinnamon": 0.12, "chili": 0.09, "bay": 0.05}[kind]
+    flat_z = REST[kind]
     for i in range(count):
         x, y = spot(rnd)
-        if kind in ("pepper", "coriander"):
+        if kind in ("pepper", "coriander") or not PIECE[kind][1]:
             q = L.random_quat(rnd)
         elif kind in ("anise", "bay"):
             q = Euler((rnd.uniform(-0.06, 0.06), rnd.uniform(-0.06, 0.06), rnd.uniform(0, math.tau))).to_quaternion()

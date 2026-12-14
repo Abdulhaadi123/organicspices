@@ -17,11 +17,15 @@ export const FAQ_GROUPS = [
     ],
   },
   {
-    title: "Spices and storage",
+    title: "Groceries and storage",
     items: [
+      ["What do you sell?", "Spices and masala blends, dry fruits and nuts, daal and pulses, ghee and oils, rice and flour, and tea, sugar and honey."],
+      ["How are the products packed?", "Spices, nuts, daal and honey come in sealed glass jars. Rice and flour come in kraft paper bags, and oils in glass bottles."],
+      ["How should I store daal, rice and flour?", "Keep them in a closed container in a cool, dry cupboard, away from damp. Roll the bag shut, or move the contents to a tin once it is opened."],
       ["Should I buy whole or ground?", "Whole spices keep their flavour longer and can be ground as needed. Ground spices save time for everyday cooking."],
       ["How long do spices last?", "About 12 months for whole spices and 6 months for ground spices, kept sealed and away from heat and light."],
       ["Are the jars reusable?", "Yes. Wash and dry the jar fully before refilling it."],
+      ["How long does ghee keep?", "Kept closed and scooped with a clean, dry spoon, ghee stays good for months in a cool cupboard. Check the date on the pack."],
       ["What do the heat levels mean?", "Each product page shows a heat level from no heat to hot. Kashmiri chilli, for example, is mild and gives colour, while red chilli powder is hot."],
       ["Which spices do I need to start cooking?", "Turmeric, red chilli powder, ground coriander and cumin cover most everyday curries. The filled masala box holds these and more in one place."],
     ],

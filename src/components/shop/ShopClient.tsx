@@ -38,22 +38,27 @@ function FilterPanel({ filters, pool, hide, set }: { filters: Filters; pool: typ
   const toggle = (key: ListKey, id: string) => set({ ...filters, [key]: filters[key].includes(id) ? filters[key].filter((x) => x !== id) : [...filters[key], id] });
   return (
     <div className="space-y-6">
-      {GROUPS.filter((g) => !hide.includes(g.key)).map((group) => (
-        <fieldset key={group.key}>
-          <legend className="mb-2 font-display font-bold">{group.title}</legend>
-          {group.options.map((o) => {
-            const count = countFor(filters, group, o.id, pool);
-            const checked = filters[group.key].includes(o.id);
-            return (
-              <label key={o.id} className={`flex cursor-pointer items-center gap-2.5 py-1.5 text-[0.95rem] ${!count && !checked ? "text-muted" : ""}`}>
-                <input type="checkbox" checked={checked} onChange={() => toggle(group.key, o.id)} className="h-4 w-4 accent-chilli" />
-                <span className="flex-1">{o.label}</span>
-                <span className="tnum text-sm text-muted">{count}</span>
-              </label>
-            );
-          })}
-        </fieldset>
-      ))}
+      {GROUPS.filter((g) => !hide.includes(g.key)).map((group) => {
+        // an option nothing on this shelf matches is left out, so a shelf page only lists what it can filter
+        const options = group.options.filter((o) => filters[group.key].includes(o.id) || applyFilters({ ...EMPTY_FILTERS, [group.key]: [o.id] }, pool).length > 0);
+        if (!options.length) return null;
+        return (
+          <fieldset key={group.key}>
+            <legend className="mb-2 font-display font-bold">{group.title}</legend>
+            {options.map((o) => {
+              const count = countFor(filters, group, o.id, pool);
+              const checked = filters[group.key].includes(o.id);
+              return (
+                <label key={o.id} className={`flex cursor-pointer items-center gap-2.5 py-1.5 text-[0.95rem] ${!count && !checked ? "text-muted" : ""}`}>
+                  <input type="checkbox" checked={checked} onChange={() => toggle(group.key, o.id)} className="h-4 w-4 accent-chilli" />
+                  <span className="flex-1">{o.label}</span>
+                  <span className="tnum text-sm text-muted">{count}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+        );
+      })}
       <label className="flex cursor-pointer items-center gap-2.5 border-t border-line pt-4 font-semibold">
         <input type="checkbox" checked={filters.offers} onChange={() => set({ ...filters, offers: !filters.offers })} className="h-4 w-4 accent-chilli" />
         On offer only
@@ -68,6 +73,8 @@ export function ShopClient({ slugs, hide = [] }: { slugs?: string[]; hide?: List
   const filters = useMemo(() => readFilters(new URLSearchParams(params.toString())), [params]);
   const pool = useMemo(() => (slugs ? pickProducts(slugs) : PRODUCTS), [slugs]);
   const results = applyFilters(filters, pool);
+  // heat only means something for spices, so a shelf without any hides the group
+  const hidden = useMemo(() => (pool.some((x) => x.heat !== undefined) ? hide : [...hide, "heat" as const]), [pool, hide]);
   const [sheet, setSheet] = useState(false);
   const key = params.toString();
   const [paging, setPaging] = useState({ key, shown: PAGE_SIZE });
@@ -85,7 +92,7 @@ export function ShopClient({ slugs, hide = [] }: { slugs?: string[]; hide?: List
   return (
     <div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
       <aside className="hidden lg:block" aria-label="Filters">
-        <FilterPanel filters={filters} pool={pool} hide={hide} set={set} />
+        <FilterPanel filters={filters} pool={pool} hide={hidden} set={set} />
       </aside>
 
       <div className="min-w-0">
@@ -163,7 +170,7 @@ export function ShopClient({ slugs, hide = [] }: { slugs?: string[]; hide?: List
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
-          <FilterPanel filters={filters} pool={pool} hide={hide} set={set} />
+          <FilterPanel filters={filters} pool={pool} hide={hidden} set={set} />
         </div>
         <div className="flex gap-2 border-t border-line p-3">
           <button type="button" className="btn btn-secondary flex-1" onClick={clear}>

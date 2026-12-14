@@ -3,11 +3,11 @@ import Image from "next/image";
 import { WholesaleForm } from "@/components/content/WholesaleForm";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
-export const metadata: Metadata = { title: "Bulk and wholesale orders", description: "Buying spices for a restaurant, shop, wedding or gift order? Send us your list and we will reply with prices." };
+export const metadata: Metadata = { title: "Bulk and wholesale orders", description: "Buying spices or groceries for a restaurant, shop, wedding or gift order? Send us your list and we will reply with prices." };
 
 const USES = [
-  { title: "Restaurants and caterers", text: "Regular supplies of the spices you use every day, so the same jar is always on the shelf." },
-  { title: "Shops and groceries", text: "Jars and blends to resell, labelled and sealed the same way as the ones in our own shop." },
+  { title: "Restaurants and caterers", text: "Regular supplies of the spices, daal, rice and ghee you use every day, so the same product is always on the shelf." },
+  { title: "Shops and groceries", text: "Spices, dry fruits and pantry staples to resell, labelled and sealed the same way as the ones in our own shop." },
   { title: "Weddings, Eid and corporate gifts", text: "Matching jar sets and filled masala boxes in quantity, for guests, staff and clients." },
 ];
 

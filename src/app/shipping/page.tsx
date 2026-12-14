@@ -18,7 +18,7 @@ export default function Page() {
       <h2>Before dispatch</h2>
       <p>We call or message the mobile number on the order to confirm it. An order that cannot be confirmed is held for two days and then cancelled.</p>
       <h2>On arrival</h2>
-      <p>Check that the parcel is sealed before you pay. If a jar is broken or an item is missing, tell us within 48 hours with a photograph and we will replace it.</p>
+      <p>Check that the parcel is sealed before you pay. If a jar or bottle is broken, a bag is torn or an item is missing, tell us within 48 hours with a photograph and we will replace it.</p>
     </Article>
   );
 }

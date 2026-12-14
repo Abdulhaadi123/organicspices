@@ -31,8 +31,17 @@ const STORAGE = {
   whole: "Keep sealed in a cool, dark cupboard. Best used within 12 months.",
   ground: "Keep sealed in a cool, dark cupboard. Best used within 6 months.",
   blends: "Keep sealed in a cool, dark cupboard. Best used within 6 months.",
+  dryfruits: "Keep the jar closed in a cool, dry cupboard. In summer, keep nuts in the fridge.",
+  pulses: "Keep in a closed container in a cool, dry cupboard, away from damp.",
+  ghee: "Keep closed and away from the stove. Always use a clean, dry spoon.",
+  rice: "Keep closed in a dry cupboard. Roll the bag shut or move it to a tin once opened.",
+  tea: "Keep closed in a dry cupboard, away from strong smells.",
   gifts: "Keep the jars sealed in a cool, dark cupboard.",
 };
+
+const FORM = { whole: "Whole spice", ground: "Ground spice", blends: "Ground blend", dryfruits: "Dry fruit and nuts", pulses: "Daal and pulses", ghee: "Ghee and oils", rice: "Rice and flour", tea: "Tea, sugar and honey", gifts: "Gift set" };
+
+const packaging = (p: { slug: string; pack?: string }) => (p.slug === "masala-box" ? "Stainless steel box with seven cups, spoon and lid" : p.pack === "pouch" ? "Kraft paper bag with a folded, taped top" : p.pack === "bottle" ? "Glass bottle with a screw cap" : "Glass jar with a brass finish lid");
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const product = getProduct((await params).slug);
@@ -43,9 +52,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const specs: [string, string][] = [
     ["Ingredients", product.ingredients],
-    ["Form", { whole: "Whole spice", ground: "Ground spice", blends: "Ground blend", gifts: "Gift set" }[product.category]],
+    ["Type", FORM[product.category]],
     ...(product.heat !== undefined ? ([["Heat", HEAT_LABEL[product.heat]]] as [string, string][]) : []),
-    ["Packaging", product.slug === "masala-box" ? "Stainless steel box with seven cups, spoon and lid" : "Glass jar with a brass finish lid"],
+    ["Packaging", packaging(product)],
     ["Storage", STORAGE[product.category]],
   ];
 
@@ -82,7 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {[
               { icon: Truck, text: `Delivery in 3 to 5 working days. Free on orders of ${formatPKR(BRAND.delivery.freeFrom)} or more.` },
               { icon: Banknote, text: "Pay in cash when your parcel arrives." },
-              { icon: RotateCcw, text: "Return unopened jars within 7 days." },
+              { icon: RotateCcw, text: "Return unopened packs within 7 days." },
             ].map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-3">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-ink" strokeWidth={1.7} aria-hidden="true" />
