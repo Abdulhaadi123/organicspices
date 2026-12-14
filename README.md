@@ -38,7 +38,7 @@ There is no server or database yet.
 - Orders and account details are saved in the visitor's own browser. Nothing is sent to anyone.
 - Passwords are checked for length and then thrown away. They are never stored.
 - The contact and newsletter forms do not send anything.
-- The strip at the top of the site says it is a preview.
+- The site has no preview banner. Orders are not sent anywhere yet, and the site stays hidden from search engines until `preview` is set to `false` in `src/data/brand.ts`.
 
 ## Before you sell anything
 
