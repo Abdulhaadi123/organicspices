@@ -1,0 +1,70 @@
+{
+  "layout": {
+    "wide": {
+      "aspect": [
+        2400,
+        1350
+      ],
+      "centre": [
+        0.7,
+        0.55
+      ],
+      "boxWidth": 46.512
+    },
+    "tall": {
+      "aspect": [
+        1100,
+        1500
+      ],
+      "centre": [
+        0.5,
+        0.64
+      ],
+      "boxWidth": 93.023
+    }
+  },
+  "cups": [
+    {
+      "slug": "turmeric-powder",
+      "left": 50.0,
+      "top": 50.0,
+      "size": 28.61
+    },
+    {
+      "slug": "red-chilli-powder",
+      "left": 76.35,
+      "top": 34.79,
+      "size": 28.61
+    },
+    {
+      "slug": "cumin-seed",
+      "left": 50.0,
+      "top": 19.57,
+      "size": 28.61
+    },
+    {
+      "slug": "coriander-powder",
+      "left": 23.65,
+      "top": 34.79,
+      "size": 28.61
+    },
+    {
+      "slug": "black-pepper",
+      "left": 23.65,
+      "top": 65.21,
+      "size": 28.61
+    },
+    {
+      "slug": "green-cardamom",
+      "left": 50.0,
+      "top": 80.43,
+      "size": 28.61
+    },
+    {
+      "slug": "cloves",
+      "left": 76.35,
+      "top": 65.21,
+      "size": 28.61
+    }
+  ]
+}

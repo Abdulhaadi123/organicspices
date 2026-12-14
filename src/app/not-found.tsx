@@ -1,0 +1,17 @@
+import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+export default function NotFound() {
+  return (
+    <div className="page section">
+      <EmptyState title="We could not find that page" text="The link may be old, or the product may no longer be on the shelf.">
+        <Link href="/shop" className="btn btn-primary">
+          Shop all products
+        </Link>
+        <Link href="/" className="btn btn-secondary">
+          Go to the home page
+        </Link>
+      </EmptyState>
+    </div>
+  );
+}
