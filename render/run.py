@@ -28,7 +28,8 @@ def scene(name):
 
 def animation(name, frames=None, folder=None):
     s = scene(name)
-    folder = folder or OUT / name
+    film = bool(os.environ.get("FILM"))
+    folder = folder or OUT / (f"{name}_film" if film else name)
     folder.mkdir(parents=True, exist_ok=True)
     wanted = frames if frames is not None else [i for i in range(s.count) if not (folder / f"{i:03d}.png").exists()]
     if not wanted:
@@ -36,6 +37,12 @@ def animation(name, frames=None, folder=None):
     s.build()
     if os.environ.get("DRAFT"):  # half size, for checking composition quickly
         L.bpy.context.scene.render.resolution_percentage = 50
+    if film:  # 720 px, few samples, and a careful denoise: about 8 s a picture instead of 25 s
+        sc = L.bpy.context.scene
+        sc.render.resolution_percentage = 80
+        sc.cycles.samples = 6
+        sc.cycles.denoising_quality = "BALANCED"
+        sc.cycles.denoising_prefilter = "ACCURATE"
     for i in wanted:
         start = time.time()
         s.pose(i)

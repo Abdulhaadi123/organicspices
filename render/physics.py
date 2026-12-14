@@ -105,9 +105,15 @@ class Drop:
         return (float(row[0]), float(row[1]), float(row[2])), self.quats[frame][i]
 
     def place(self, objs, frame):
-        """Put the Blender objects where their pieces are in this frame."""
+        """Put the Blender objects where their pieces are in this frame. A frame between two solver steps is the mean of both."""
+        lo = int(math.floor(frame))
+        k = frame - lo
         for i, o in enumerate(objs):
-            s = self.state(frame, i)
+            a = self.state(lo, i)
+            b = self.state(lo + 1, i) if k > 1e-6 and lo + 1 < self.out.shape[0] else None
+            s = a if b is None else (b if a is None else None)
+            if a and b:
+                s = (tuple(x + (y - x) * k for x, y in zip(a[0], b[0])), a[1].slerp(b[1], k))
             o.hide_render = s is None
             if s:
                 o.location = s[0]

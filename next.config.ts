@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      ...["seq", "hero", "products", "categories"].map((dir) => ({ source: `/${dir}/:path*`, headers: pictureCache })),
+      ...["film", "hero", "products", "categories"].map((dir) => ({ source: `/${dir}/:path*`, headers: pictureCache })),
     ];
   },
   turbopack: {

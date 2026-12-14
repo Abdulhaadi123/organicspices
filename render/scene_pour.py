@@ -9,7 +9,7 @@ import lib as L
 import physics
 import props
 
-FRAMES = 40
+FRAMES = 84  # the film: 24 pictures a second
 SIZE = (900, 900)
 SIM_END = 186
 MIX = [("pepper", 0.31), ("cardamom", 0.2), ("coriander", 0.22), ("clove", 0.17), ("cumin", 0.1)]
@@ -143,7 +143,7 @@ class Pour:
         self.cam = L.camera((0, -11.2, 7.4), (0, 0, 1.45), lens=68, fstop=0.9)
 
     def pose(self, i):
-        f = 1 + round(i / (FRAMES - 1) * (SIM_END - 2))
+        f = 1 + i / (FRAMES - 1) * (SIM_END - 2)
         phi = tilt_at(f)
         origin = pail_origin(f)
         self.pail.location = origin

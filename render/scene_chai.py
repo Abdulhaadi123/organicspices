@@ -9,7 +9,7 @@ import lib as L
 import physics
 import props
 
-FRAMES = 32
+FRAMES = 84  # the film: 24 pictures a second
 SIZE = (900, 900)
 SIM_END = 120
 CUP_SCALE = 1.45
@@ -70,7 +70,7 @@ class Chai:
 
     def pose(self, i):
         t = i / (FRAMES - 1)
-        f = 1 + round(t * (SIM_END - 2))
+        f = 1 + t * (SIM_END - 2)
         self.drop.place(self.flying, f)
         az = -0.34 + 0.46 * smooth(0, 1, t)
         dist = 11.2 - 1.5 * smooth(0, 1, t)

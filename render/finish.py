@@ -82,14 +82,6 @@ def main():
         if dst and stale(src, dst):
             save(load(src), dst, 84)
             done += 1
-    for folder in sorted(OUT.iterdir()):
-        if not folder.is_dir() or folder.name in ("stills", "test", "hero"):
-            continue
-        for src in sorted(folder.glob("*.png")):
-            dst = PUBLIC / "seq" / folder.name / f"{src.stem}.webp"
-            if stale(src, dst):
-                save(load(src), dst, 80)
-                done += 1
     # the home page table: two crops of the stone with its spices, and the box as a layer of its own
     for source, target, quality in (("wide", "table-wide", 80), ("tall", "table-tall", 80), ("box", "masala-box", 86)):
         src, dst = OUT / "hero" / f"{source}.png", PUBLIC / "hero" / f"{target}.webp"

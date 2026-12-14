@@ -5,7 +5,7 @@ import { PickList } from "./PickList";
 
 export function WholeSpices() {
   return (
-    <FilmSection name="pour" still={22} labelledBy="whole-title">
+    <FilmSection name="pour" labelledBy="whole-title">
       <h2 id="whole-title" className="h-section">
         Whole spices
       </h2>
@@ -20,7 +20,7 @@ export function WholeSpices() {
 
 export function GroundSpices() {
   return (
-    <FilmSection name="spoon" flip still={22} labelledBy="ground-title">
+    <FilmSection name="spoon" flip labelledBy="ground-title">
       <h2 id="ground-title" className="h-section">
         Ground spices
       </h2>
@@ -37,7 +37,7 @@ const CHAI_STEPS = ["Lightly crush 3 cardamom pods, 2 cloves and a short piece o
 
 export function Chai() {
   return (
-    <FilmSection name="chai" still={31} labelledBy="chai-title">
+    <FilmSection name="chai" labelledBy="chai-title">
       <h2 id="chai-title" className="h-section">
         Chai for two
       </h2>
@@ -67,7 +67,7 @@ const STORAGE = [
 
 export function Freshness() {
   return (
-    <FilmSection name="jar" flip still={35} labelledBy="storage-title">
+    <FilmSection name="jar" flip labelledBy="storage-title">
       <h2 id="storage-title" className="h-section">
         Keeping spices fresh
       </h2>

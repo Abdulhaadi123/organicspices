@@ -10,7 +10,7 @@ import lib as L
 import physics
 import props
 
-FRAMES = 36
+FRAMES = 84  # the film: 24 pictures a second
 SIZE = (900, 900)
 SIM_END = 170
 
@@ -68,7 +68,7 @@ class Jar:
 
     def pose(self, i):
         t = i / (FRAMES - 1)
-        f = 1 + round(t * (SIM_END - 2))
+        f = 1 + t * (SIM_END - 2)
         self.drop.place(self.flying, f)
         # the solver treats a pod as two small balls: draw the long ones in, so no tip passes through the glass
         for o in self.flying:

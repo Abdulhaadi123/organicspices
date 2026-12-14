@@ -8,7 +8,7 @@ from mathutils import Euler, Matrix, Vector
 import lib as L
 import props
 
-FRAMES = 32
+FRAMES = 84  # the film: 24 pictures a second
 SIZE = (900, 900)
 MOUND_R, MOUND_H = 1.75, 1.0
 SCOOP = Vector((0.1, -0.15, 0.0))

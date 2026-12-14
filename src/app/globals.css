@@ -523,24 +523,27 @@ html.lenis body {
   }
 }
 /* ---------------------------------------------------------------- section films
-   Stone from edge to edge. The picture's own background is that stone, and its edges are faded into it. */
+   A band of stone with a short film of the scene beside the words. The film plays by itself and loops; nothing in it
+   is tied to the scroll. The picture's own background is that stone, and its edges are faded into it. */
 .film {
   position: relative;
   background: var(--color-stone);
-}
-.film-stick {
-  display: flex;
-  flex-direction: column;
+  padding-block: clamp(2.5rem, 6vw, 5.5rem);
   overflow: clip;
 }
+.film-inner {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
 .film-picture {
+  order: -1;
   width: 100%;
-  max-width: 38rem;
+  max-width: 36rem;
   margin-inline: auto;
   aspect-ratio: 1;
 }
-/* the scenes use most of their frame, so their edges melt into the band over a narrow strip. This is drawn over the
-   picture rather than as a mask on it: a mask on a canvas that changes with every scroll step has to be redone each time. */
+/* the scenes use most of their frame, so their edges melt into the band over a narrow strip */
 .film-picture::after {
   content: "";
   position: absolute;
@@ -548,55 +551,48 @@ html.lenis body {
   pointer-events: none;
   background: linear-gradient(90deg, var(--color-stone), transparent 5%, transparent 93%, var(--color-stone)), linear-gradient(var(--color-stone), transparent 8%, transparent 90%, var(--color-stone));
 }
-.film-copy {
+.film-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 36rem;
-  margin-inline: auto;
-  padding: 0 var(--gutter) 4rem;
+  height: 100%;
+  object-fit: contain;
+  /* the first picture is already there behind it, so the video simply takes over */
+  background: transparent;
 }
-@media (min-width: 1024px) and (min-height: 600px) {
-  .film-stick {
-    position: relative;
-    display: block;
-    height: clamp(40rem, 100svh, 60rem);
+@media (prefers-reduced-motion: reduce) {
+  .film-video {
+    display: none;
+  }
+}
+.film-text {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .film-inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 5vw, 5rem);
   }
   .film-picture {
-    position: absolute;
-    top: 50%;
-    left: max(36vw, calc(100% - 66rem));
-    width: min(100%, 64vw, 100svh, 60rem);
-    max-width: none;
-    translate: 0 -50%;
-  }
-  .film-flip .film-picture {
-    right: max(36vw, calc(100% - 66rem));
-    left: auto;
-  }
-  .film-copy {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 100%;
-    max-width: calc(var(--content-max) + 2 * var(--gutter));
-    padding-block: 2rem;
-    pointer-events: none;
-  }
-  .film-flip .film-copy {
-    justify-content: flex-end;
+    order: 0;
+    max-width: 40rem;
+    margin-inline: 0 auto;
   }
   .film-text {
-    width: min(27rem, 36vw);
-    pointer-events: auto;
+    margin-inline: 0;
+    justify-self: end;
   }
-}
-@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  .film {
-    height: 210svh;
+  .film-flip .film-inner {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   }
-  .film-stick {
-    position: sticky;
-    top: 0;
-    height: 100svh;
+  .film-flip .film-picture {
+    order: -1;
+    margin-inline: auto 0;
+  }
+  .film-flip .film-text {
+    justify-self: start;
   }
 }
 .rise {

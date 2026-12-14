@@ -2,9 +2,11 @@
 
 An online store for whole spices, ground spices, masala blends and gift sets.
 
-The home page opens on a steel masala box seen from above on a stone table. Further down, four scenes play as you
-scroll, one for each section: a brass pail pouring whole spices, a spoon of turmeric, spices falling around a cup of
-chai, and cardamom filling a jar. All the pictures are 3D renders made by the scripts in `render/`.
+The home page opens on a steel masala box seen from above on a stone table. It holds still while you scroll and the
+box turns. Further down, four short films play by themselves on a loop, one for each section: a brass pail pouring
+whole spices, a spoon of turmeric, spices falling around a cup of chai, and cardamom filling a jar. They are silent and
+have no controls, and each one only runs while it is on screen. All the pictures and films are 3D renders made by the
+scripts in `render/`.
 
 Built with Next.js, React, TypeScript, Tailwind CSS, GSAP, Lenis, zustand and zod. Fonts: Bricolage Grotesque,
 Figtree and Instrument Serif.
@@ -68,9 +70,10 @@ The renders need Python 3.11, gcc and Blender as a Python module. Run `npm insta
 use the site's fonts.
 
 ```bash
-pip install bpy==5.0.1 pillow fonttools brotli
+pip install bpy==5.0.1 pillow fonttools brotli opencv-python-headless
 python render/run.py stills              # product and category photographs
-python render/run.py anim pour spoon chai jar
+FILM=1 python render/run.py anim pour spoon chai jar   # 84 frames each, about 7 s a frame on two cores
+python render/film.py                    # joins them into the looping videos in public/film/
 python render/scene_table.py box wide tall
 python render/finish.py                  # writes the WebP files into public/
 ```
