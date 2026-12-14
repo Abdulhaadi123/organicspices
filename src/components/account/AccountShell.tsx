@@ -28,7 +28,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   if (!profile)
     return (
       <div className="page section">
-        <EmptyState icon={<UserRound className="h-6 w-6" />} title="Log in to see your account" text="Your orders, addresses and details are kept in your account.">
+        <EmptyState page icon={<UserRound className="h-6 w-6" />} title="Log in to see your account" text="Your orders, addresses and details are kept in your account.">
           <Link href="/login" className="btn btn-primary">
             Log in
           </Link>

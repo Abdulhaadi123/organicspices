@@ -17,7 +17,7 @@ export function Confirmation() {
 
   if (!order)
     return (
-      <EmptyState icon={<Package className="h-6 w-6" />} title="We could not find that order" text="Orders in this preview are saved only on the device where they were placed.">
+      <EmptyState page icon={<Package className="h-6 w-6" />} title="We could not find that order" text="Orders are saved only on the device where they were placed.">
         <Link href="/shop" className="btn btn-primary">
           Shop all products
         </Link>

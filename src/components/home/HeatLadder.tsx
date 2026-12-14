@@ -46,7 +46,7 @@ export function HeatLadder() {
                 ))}
               </ul>
               {items.length > SHOWN && (
-                <Link href="/guide" className="link mt-3 inline-block text-sm">
+                <Link href="/guide" className="link mt-1 inline-block py-2 text-sm">
                   and {items.length - SHOWN} more in the guide
                 </Link>
               )}

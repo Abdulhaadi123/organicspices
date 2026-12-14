@@ -61,7 +61,7 @@ export function LoginForm() {
       <form noValidate onSubmit={onSubmit} className="space-y-4">
         <Input label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
         <Input label="Password" name="password" type="password" autoComplete="current-password" error={errors.password} />
-        <Link href="/forgot-password" className="link inline-block text-sm">
+        <Link href="/forgot-password" className="link -my-2 inline-block py-2 text-sm">
           Forgot your password?
         </Link>
         <button type="submit" className="btn btn-primary w-full">

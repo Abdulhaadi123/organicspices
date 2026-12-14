@@ -8,7 +8,7 @@ export function Breadcrumbs({ trail }: { trail: { label: string; href?: string }
         {[{ label: "Home", href: "/" }, ...trail].map((c, i, all) => (
           <li key={c.label} className="flex items-center gap-1.5">
             {c.href && i < all.length - 1 ? (
-              <Link href={c.href} className="hover:text-ink hover:underline">
+              <Link href={c.href} className="-my-2 py-2 hover:text-ink hover:underline">
                 {c.label}
               </Link>
             ) : (

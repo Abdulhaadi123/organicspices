@@ -44,7 +44,7 @@ export function CartPage() {
           <Link href="/checkout" className="btn btn-primary mt-5 w-full">
             Proceed to checkout
           </Link>
-          <Link href="/shop" className="link mt-4 block text-center text-sm">
+          <Link href="/shop" className="link mt-2 block py-2 text-center text-sm">
             Continue shopping
           </Link>
         </aside>
