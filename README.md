@@ -21,7 +21,10 @@ npm run dev          # http://localhost:3000
 ## What is in it
 
 - Shop with filters (category, cooking, price, heat, offers), sorting and search by English or Urdu name
-- Categories, collections and a page for every product, with sizes, gallery and related products
+- 26 spices and blends and 6 boxes and gift sets, in categories and 8 collections, with a page for every product
+- A journal with 9 recipes and guides (`src/data/journal.ts`), a spice guide that lists what each spice tastes like and
+  when to add it (`src/data/guide.ts`), and a bulk and wholesale enquiry page
+- Home page sections for favourites, a "which spices for my dish" finder, blends, gift sets, the journal and common questions
 - Bag, checkout (cash on delivery), order confirmation and order tracking
 - Wishlist, comparison, quick view and recently viewed
 - Account pages: orders, addresses and details
@@ -47,7 +50,12 @@ These are samples and need your real details:
 | Products, text and prices | `src/data/products.ts` |
 | Delivery charges and the free delivery amount | `src/data/brand.ts` |
 | Delivery, returns, privacy and terms wording | `src/app/shipping`, `returns`, `privacy`, `terms` |
+| Journal articles and the spice guide | `src/data/journal.ts`, `src/data/guide.ts` (read every line against how you really cook and pack) |
+| Common questions | `src/data/faq.ts` |
 | Product pictures | `public/products/` (replace with photographs of your own jars) |
+
+The journal does not make health claims, and there are no customer reviews. Do not add either unless they are true and
+can be shown.
 
 Only call a product "certified organic" if you hold the certificate. When everything is real and orders reach you, set
 `preview: false` in `src/data/brand.ts` to remove the preview notices.

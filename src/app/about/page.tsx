@@ -12,6 +12,13 @@ const STEPS = [
   { title: "Pay on delivery", text: "Order online without a card. Pay the rider in cash once the parcel is in your hands.", image: "/products/whole-spice-set.webp" },
 ];
 
+const PRINCIPLES = [
+  { title: "Say what is inside", text: "Every product page lists the ingredients, the heat level and how the spice is normally used." },
+  { title: "Sell sizes that get used", text: "Jars of 50 g, 100 g and 250 g, so a spice is finished while its aroma is still strong." },
+  { title: "Explain, not only sell", text: "The journal and the spice guide cover how to choose, store and cook with each spice." },
+  { title: "Keep buying simple", text: "Cash on delivery, clear delivery charges and free delivery above a set amount." },
+];
+
 export default function AboutPage() {
   return (
     <>
@@ -54,6 +61,29 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
+        <h2 className="h-section mt-14">What we care about</h2>
+        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PRINCIPLES.map((p) => (
+            <li key={p.title} className="border-t-2 border-ink pt-4">
+              <h3 className="h-sub">{p.title}</h3>
+              <p className="mt-2 text-muted">{p.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="tile mt-14 flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8">
+          <div>
+            <h2 className="h-sub">New to cooking with spices?</h2>
+            <p className="mt-1 text-muted">Start with the guide to buying whole or ground, then look up any spice by name.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/journal/whole-or-ground" className="btn btn-secondary">
+              Whole or ground
+            </Link>
+            <Link href="/guide" className="btn btn-dark">
+              Spice guide
+            </Link>
+          </div>
+        </div>
       </div>
     </>
   );

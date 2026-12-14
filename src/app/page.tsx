@@ -1,10 +1,17 @@
 import { CategoryGrid } from "@/components/home/CategoryGrid";
+import { BlendsFeature } from "@/components/home/BlendsFeature";
 import { Collections } from "@/components/home/Collections";
 import { Chai, Freshness, GroundSpices, WholeSpices } from "@/components/home/Films";
+import { FaqTeaser } from "@/components/home/FaqTeaser";
+import { Favourites } from "@/components/home/Favourites";
+import { Finale } from "@/components/home/Finale";
 import { GiftSets } from "@/components/home/GiftSets";
 import { Hero } from "@/components/home/Hero";
+import { JournalTeaser } from "@/components/home/JournalTeaser";
 import { Offers } from "@/components/home/Offers";
 import { ProductTabs } from "@/components/home/ProductTabs";
+import { Resources } from "@/components/home/Resources";
+import { SpiceFinder } from "@/components/home/SpiceFinder";
 import { TrustBar } from "@/components/home/TrustBar";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 
@@ -15,15 +22,22 @@ export default function HomePage() {
       <Hero />
       <TrustBar />
       <CategoryGrid />
+      <Favourites />
       <WholeSpices />
       <ProductTabs />
+      <SpiceFinder />
       <GroundSpices />
+      <BlendsFeature />
       <GiftSets />
       <Chai />
       <Collections />
+      <JournalTeaser />
       <Freshness />
       <Offers />
+      <Resources />
+      <FaqTeaser />
       <RecentlyViewed />
+      <Finale />
     </>
   );
 }

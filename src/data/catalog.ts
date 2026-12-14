@@ -68,6 +68,42 @@ export const COLLECTIONS: Collection[] = [
     image: "/products/whole-red-chilli-bowl.webp",
     wash: "#f1d6d0",
   },
+  {
+    slug: "grill-and-tikka",
+    name: "Grill and tikka",
+    summary: "Marinades and finishing sprinkles",
+    intro: "Spices for the marinade, the char and the squeeze of lemon at the end.",
+    products: ["grill-spice-set", "tikka-masala", "kashmiri-chilli-powder", "chaat-masala", "black-pepper-powder", "red-chilli-powder"],
+    image: "/products/tikka-masala.webp",
+    wash: "#f1d3c8",
+  },
+  {
+    slug: "karahi-and-curries",
+    name: "Karahi and curries",
+    summary: "Blends and powders for gravies",
+    intro: "Everything for a tomato and onion gravy: a karahi blend, chilli for colour and heat, and the powders that give it body.",
+    products: ["karahi-masala", "everyday-powder-set", "kashmiri-chilli-powder", "red-chilli-powder", "coriander-powder", "turmeric-powder", "cumin-powder", "garam-masala"],
+    image: "/products/karahi-masala.webp",
+    wash: "#f0d6c8",
+  },
+  {
+    slug: "chaat-and-snacks",
+    name: "Chaat and snacks",
+    summary: "Sour, salty and sharp",
+    intro: "Sprinkles and sour powders for fruit, fries, chickpeas and fried snacks.",
+    products: ["chaat-masala", "amchur-powder", "black-pepper-powder", "cumin-powder", "red-chilli-powder", "cumin-seed"],
+    image: "/products/chaat-masala.webp",
+    wash: "#efe0c6",
+  },
+  {
+    slug: "nihari-and-slow-cooking",
+    name: "Nihari and slow cooking",
+    summary: "Warm blends for long, slow pots",
+    intro: "Spices for stews that cook for hours: a nihari blend, ginger, fennel and the sweet whole spices that go in at the start.",
+    products: ["nihari-masala", "ginger-powder", "fennel-seed", "black-pepper", "cloves", "cinnamon-quills", "bay-leaf", "garam-masala"],
+    image: "/products/nihari-masala.webp",
+    wash: "#e9d6c3",
+  },
 ];
 
 export const getCollection = (slug: string) => COLLECTIONS.find((c) => c.slug === slug);

@@ -112,8 +112,8 @@ export function SiteHeader() {
               <span className="tnum hidden whitespace-nowrap sm:inline">{count ? formatPKR(totals.subtotal) : "Bag"}</span>
               <span className={cn("tnum grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs", count > 0 ? "bg-white text-chilli-deep" : "bg-white/25")}>{count}</span>
             </button>
-            <button id="menu-button" type="button" onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-expanded={menuOpen} aria-label="Open menu" className="ml-1 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-3.5 font-display text-sm font-bold text-white transition-transform hover:scale-[1.03] sm:px-4">
-              <span className="hidden sm:inline">Menu</span>
+            <button id="menu-button" type="button" onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-expanded={menuOpen} className="ml-1 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-3.5 font-display text-sm font-bold text-white transition-transform hover:scale-[1.03] sm:px-4">
+              <span className="sr-only sm:not-sr-only">Menu</span>
               <Menu className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>

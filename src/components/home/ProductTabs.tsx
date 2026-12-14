@@ -8,8 +8,9 @@ import { ProductGrid } from "@/components/product/ProductCard";
 
 const TABS = [
   { id: "essentials", label: "Kitchen essentials", href: "/collections/everyday-cooking", slugs: ["cumin-seed", "turmeric-powder", "red-chilli-powder", "black-pepper", "coriander-seed", "garam-masala", "green-cardamom", "masala-box"] },
-  { id: "rice", label: "Biryani and pulao", href: "/collections/biryani-and-pulao", slugs: ["biryani-spice-set", "green-cardamom", "cloves", "cinnamon-quills", "bay-leaf", "star-anise", "black-pepper", "garam-masala"] },
-  { id: "new", label: "New arrivals", href: "/shop", slugs: ["whole-red-chilli", "bay-leaf", "coriander-powder", "cumin-powder"] },
+  { id: "rice", label: "Biryani and pulao", href: "/collections/biryani-and-pulao", slugs: ["biryani-masala", "biryani-spice-set", "green-cardamom", "cloves", "cinnamon-quills", "bay-leaf", "star-anise", "black-pepper"] },
+  { id: "grill", label: "Grill and tikka", href: "/collections/grill-and-tikka", slugs: ["grill-spice-set", "tikka-masala", "kashmiri-chilli-powder", "chaat-masala", "black-pepper-powder", "red-chilli-powder", "cumin-powder", "amchur-powder"] },
+  { id: "new", label: "New arrivals", href: "/shop", slugs: ["nihari-masala", "karahi-masala", "ginger-powder", "cinnamon-powder", "amchur-powder", "black-pepper-powder", "kashmiri-chilli-powder", "everyday-powder-set"] },
 ];
 
 export function ProductTabs() {

@@ -8,13 +8,15 @@ import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductRail } from "@/components/product/ProductRail";
 import { RecentlyViewed, TrackView } from "@/components/product/RecentlyViewed";
 import { StickyBuyBar } from "@/components/product/StickyBuyBar";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BRAND } from "@/data/brand";
 import { CATEGORIES } from "@/data/catalog";
-import { HEAT_LABEL, PRODUCTS, fromPrice, getProduct, pickProducts } from "@/data/products";
+import { HEAT_LABEL, PRODUCTS, defaultVariant, fromPrice, getProduct, pickProducts } from "@/data/products";
 import { formatPKR } from "@/lib/format";
+import { absolute } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -49,6 +51,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          description: product.summary,
+          image: product.images.map((i) => absolute(i.src)),
+          category: category.name,
+          offers: { "@type": "Offer", url: absolute(`/product/${product.slug}`), priceCurrency: BRAND.currency, price: defaultVariant(product).price, availability: "https://schema.org/InStock" },
+        }}
+      />
       <TrackView slug={product.slug} />
       <div className="page pt-4">
         <Breadcrumbs trail={[{ label: "Shop", href: "/shop" }, { label: category.name, href: `/category/${category.id}` }, { label: product.name }]} />

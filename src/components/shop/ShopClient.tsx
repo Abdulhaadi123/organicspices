@@ -45,7 +45,7 @@ function FilterPanel({ filters, pool, hide, set }: { filters: Filters; pool: typ
             const count = countFor(filters, group, o.id, pool);
             const checked = filters[group.key].includes(o.id);
             return (
-              <label key={o.id} className={`flex cursor-pointer items-center gap-2.5 py-1.5 text-[0.95rem] ${!count && !checked ? "text-muted/60" : ""}`}>
+              <label key={o.id} className={`flex cursor-pointer items-center gap-2.5 py-1.5 text-[0.95rem] ${!count && !checked ? "text-muted" : ""}`}>
                 <input type="checkbox" checked={checked} onChange={() => toggle(group.key, o.id)} className="h-4 w-4 accent-chilli" />
                 <span className="flex-1">{o.label}</span>
                 <span className="tnum text-sm text-muted">{count}</span>
@@ -131,6 +131,7 @@ export function ShopClient({ slugs, hide = [] }: { slugs?: string[]; hide?: List
         )}
 
         <div className="mt-6">
+          <h2 className="sr-only">Products</h2>
           {results.length ? (
             <ProductGrid products={results.slice(0, shown)} priority={4} className="lg:!grid-cols-3 xl:!grid-cols-4" />
           ) : (

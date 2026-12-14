@@ -9,6 +9,9 @@ export const HEADER_NAV = [
   { id: "collections", label: "Collections", href: "/collections" },
 ] as const;
 
+/** Plain links beside the menus that open panels. */
+export const PLAIN_NAV = [{ id: "journal", label: "Journal", href: "/journal" }] as const;
+
 export type MegaId = (typeof HEADER_NAV)[number]["id"];
 
 /** The full screen menu: every way into the store, with the product shown beside it. */
@@ -19,6 +22,8 @@ export const MENU_LINKS = [
   { label: "Masala blends", href: "/category/blends", preview: "garam-masala", line: "Measured once, the same every time." },
   { label: "Gift sets", href: "/category/gifts", preview: "masala-box", line: "For a wedding, Eid or a new kitchen." },
   { label: "Collections", href: "/collections", preview: "chai-spice-set", line: "Grouped by what you are cooking." },
+  { label: "Journal", href: "/journal", preview: "karahi-masala", line: "Recipes, and guides to buying and storing." },
+  { label: "Spice guide", href: "/guide", preview: "cumin-seed", line: "What each spice tastes like and when to add it." },
   { label: "Offers", href: "/shop?offers=1", preview: "biryani-spice-set", line: "What is reduced right now." },
   { label: "About us", href: "/about", preview: "cinnamon-quills", line: "How the shop works." },
 ] as const;
@@ -50,6 +55,9 @@ export const FOOTER_NAV = [
     title: "Company",
     links: [
       { label: "About us", href: "/about" },
+      { label: "Journal", href: "/journal" },
+      { label: "Spice guide", href: "/guide" },
+      { label: "Bulk orders", href: "/wholesale" },
       { label: "Your account", href: "/account" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },

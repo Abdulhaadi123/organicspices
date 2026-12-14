@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { CATEGORIES, COLLECTIONS, inCategory } from "@/data/catalog";
-import { HEADER_NAV, type MegaId } from "@/data/nav";
+import { HEADER_NAV, PLAIN_NAV, type MegaId } from "@/data/nav";
 import { PRODUCTS, defaultVariant, onSale, pickProducts, type CategoryId, type Product } from "@/data/products";
 import { formatPKR } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -226,6 +226,13 @@ export function HeaderNav() {
             </li>
           );
         })}
+        {PLAIN_NAV.map((item) => (
+          <li key={item.id}>
+            <Link href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 font-display text-[0.92rem] font-bold hover:bg-ink/[0.06]">
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );
