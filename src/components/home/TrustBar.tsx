@@ -9,16 +9,17 @@ const ITEMS = [
   { icon: RotateCcw, title: "7 day returns", text: "On unopened jars" },
 ];
 
+/** A dark band under the stone hero: the terms of buying, in one line on a wide screen. */
 export function TrustBar() {
   return (
-    <section aria-label="Why shop here" className="border-b border-line">
-      <ul className="page grid grid-cols-2 gap-x-4 gap-y-5 py-6 lg:flex lg:justify-between">
+    <section aria-label="Why shop here" className="bg-ink text-paper">
+      <ul className="page grid grid-cols-2 gap-x-5 gap-y-5 py-6 lg:grid-cols-4 lg:gap-x-10">
         {ITEMS.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex items-start gap-3">
-            <Icon className="mt-0.5 h-6 w-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <li key={title} className="flex items-start gap-3.5">
+            <Icon className="mt-0.5 h-6 w-6 shrink-0 text-haldi" strokeWidth={1.6} aria-hidden="true" />
             <span>
               <span className="block text-[0.95rem] font-bold leading-snug">{title}</span>
-              <span className="block text-sm leading-snug text-muted">{text}</span>
+              <span className="block text-sm leading-snug text-paper/70">{text}</span>
             </span>
           </li>
         ))}
