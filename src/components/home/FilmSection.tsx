@@ -8,7 +8,7 @@ export function FilmSection({ name, flip, still, labelledBy, children }: { name:
   return (
     <section data-film className={cn("film", flip && "film-flip")} aria-labelledby={labelledBy}>
       <div className="film-stick">
-        <Frames name={name} still={still} className="film-picture fade-edges" />
+        <Frames name={name} still={still} className="film-picture" />
         <div className="film-copy">
           <div className="film-text">{children}</div>
         </div>

@@ -1,8 +1,13 @@
 "use client";
 
 /**
- * A rendered film that plays as you scroll: the frames are drawn on a canvas. They load only when the section is near,
- * coarse steps first, and phones take every second one. With reduced motion or data saving a still picture is shown.
+ * A rendered film that plays as you scroll, drawn on a canvas.
+ *
+ * Why it does not stall: every frame is fetched and decoded ahead of time (off the main thread, as an ImageBitmap), so
+ * drawing one while you scroll is a plain copy and never waits for a decode. Frames load when the section is still a
+ * couple of screens away, and are let go again once it is far behind, so only the scenes near you use memory.
+ * There is one layer of smoothing (Lenis); the film follows the scroll position exactly, with no extra delay of its own.
+ * Phones take every second frame. With reduced motion or data saving a still picture is shown.
  */
 import { useRef } from "react";
 import { gsap } from "gsap";
@@ -14,9 +19,13 @@ import { cn } from "@/lib/cn";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type Connection = { saveData?: boolean };
+type Picture = ImageBitmap | HTMLImageElement;
 
 /** keep in step with the .film rules in globals.css */
 const PINNED = "(min-width: 1024px) and (min-height: 600px)";
+/** the film ends at this share of the held scroll, then rests on its last frame until the page moves on */
+const PLAY = 0.92;
+const PARALLEL = 4;
 
 interface Props {
   name: SequenceName;
@@ -27,6 +36,20 @@ interface Props {
   fit?: "contain" | "cover";
 }
 
+async function fetchPicture(src: string): Promise<Picture> {
+  if (typeof createImageBitmap === "function") {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(String(response.status));
+    return createImageBitmap(await response.blob());
+  }
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return img;
+}
+
+const sizeOf = (p: Picture) => (p instanceof HTMLImageElement ? { w: p.naturalWidth, h: p.naturalHeight } : { w: p.width, h: p.height });
+
 export function Frames({ name, still = 0, eager, className, fit = "contain" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -36,7 +59,7 @@ export function Frames({ name, still = 0, eager, className, fit = "contain" }: P
     () => {
       const el = canvas.current;
       const box = root.current;
-      const ctx = el?.getContext("2d");
+      const ctx = el?.getContext("2d", { alpha: false });
       if (!el || !box || !ctx) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       if ((navigator as Navigator & { connection?: Connection }).connection?.saveData) return;
@@ -46,58 +69,96 @@ export function Frames({ name, still = 0, eager, className, fit = "contain" }: P
       for (let i = 0; i < frames; i += step) wanted.push(i);
       if (wanted[wanted.length - 1] !== frames - 1) wanted.push(frames - 1);
 
-      const images = new Map<number, HTMLImageElement>();
+      const store = new Map<number, Picture>();
       const state = { progress: 0 };
       let drawn = -1;
       let alive = true;
+      let near = false;
 
       const draw = () => {
-        const target = state.progress * (frames - 1);
+        if (!store.size) return;
+        const target = Math.min(1, state.progress / PLAY) * (frames - 1);
         let best = -1;
-        for (const i of images.keys()) if (best < 0 || Math.abs(i - target) < Math.abs(best - target)) best = i;
-        if (best < 0 || best === drawn) return;
-        const img = images.get(best)!;
-        if (el.width !== img.naturalWidth || el.height !== img.naturalHeight) {
-          el.width = img.naturalWidth;
-          el.height = img.naturalHeight;
+        let gap = Infinity;
+        for (const i of store.keys()) {
+          const d = Math.abs(i - target);
+          if (d < gap) {
+            gap = d;
+            best = i;
+          }
         }
-        ctx.clearRect(0, 0, el.width, el.height);
-        ctx.drawImage(img, 0, 0);
+        if (best === drawn) return;
+        const picture = store.get(best)!;
+        const { w, h } = sizeOf(picture);
+        if (el.width !== w || el.height !== h) {
+          el.width = w;
+          el.height = h;
+        }
+        ctx.drawImage(picture, 0, 0);
         box.dataset.ready = "true";
         box.dataset.frame = String(best);
         drawn = best;
       };
 
-      // coarse pass first, so scrubbing works almost at once
-      const queue: number[] = [];
-      for (const gap of [8, 4, 2, 1]) wanted.forEach((f, k) => k % gap === 0 && !queue.includes(f) && queue.push(f));
-      queue.splice(1, 0, ...queue.splice(queue.indexOf(wanted[wanted.length - 1]), 1));
-
-      const loadNext = () => {
-        const i = queue.shift();
-        if (i === undefined || !alive) return;
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          if (!alive) return;
-          images.set(i, img);
-          drawn = -1;
-          draw();
-          loadNext();
-        };
-        img.onerror = loadNext;
-        img.src = frameSrc(name, i);
+      /** coarse frames first, so scrubbing works almost at once while the rest arrive */
+      const order = () => {
+        const queue: number[] = [];
+        for (const gapSize of [8, 4, 2, 1]) wanted.forEach((f, k) => k % gapSize === 0 && !queue.includes(f) && queue.push(f));
+        queue.splice(1, 0, ...queue.splice(queue.indexOf(wanted[wanted.length - 1]), 1));
+        return queue.filter((f) => !store.has(f));
       };
 
-      const near = new IntersectionObserver(
+      const load = () => {
+        const queue = order();
+        const pump = async () => {
+          for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
+            if (!alive || !near) return;
+            try {
+              const picture = await fetchPicture(frameSrc(name, i));
+              if (!alive || !near) {
+                if (!(picture instanceof HTMLImageElement)) picture.close();
+                return;
+              }
+              store.set(i, picture);
+              box.dataset.loaded = String(store.size);
+              drawn = -1;
+              draw();
+            } catch {
+              /* a frame that fails is skipped: the nearest one that did load stands in for it */
+            }
+          }
+        };
+        for (let k = 0; k < PARALLEL; k++) void pump();
+      };
+
+      const release = () => {
+        for (const picture of store.values()) if (!(picture instanceof HTMLImageElement)) picture.close();
+        store.clear();
+        drawn = -1;
+        box.dataset.loaded = "0";
+      };
+
+      // load a couple of screens ahead of the section, let go once it is well behind
+      const approach = new IntersectionObserver(
         ([entry]) => {
-          if (!entry.isIntersecting) return;
-          near.disconnect();
-          for (let k = 0; k < 4; k++) loadNext();
+          if (entry.isIntersecting && !near) {
+            near = true;
+            load();
+          }
         },
-        { rootMargin: "120% 0px" }
+        { rootMargin: "260% 0px" }
       );
-      near.observe(box);
+      const leave = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting && near) {
+            near = false;
+            release();
+          }
+        },
+        { rootMargin: "420% 0px" }
+      );
+      approach.observe(box);
+      leave.observe(box);
 
       // held in place on a large screen: the whole section drives the film. Otherwise the picture passing by does.
       const media = gsap.matchMedia();
@@ -108,14 +169,16 @@ export function Frames({ name, still = 0, eager, className, fit = "contain" }: P
           progress: 1,
           ease: "none",
           onUpdate: draw,
-          scrollTrigger: section ? { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.35 } : { trigger: box, start: "top 80%", end: "bottom 45%", scrub: 0.35 },
+          scrollTrigger: section ? { trigger: section, start: "top top", end: "bottom bottom", scrub: true } : { trigger: box, start: "top 85%", end: "bottom 40%", scrub: true },
         });
       });
 
       return () => {
         media.revert();
         alive = false;
-        near.disconnect();
+        approach.disconnect();
+        leave.disconnect();
+        release();
       };
     },
     { scope: root, dependencies: [name] }

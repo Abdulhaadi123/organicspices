@@ -86,7 +86,7 @@ export function SiteHeader() {
   return (
     <>
       <header ref={headerRef} style={{ top: "var(--bar-h)" }} className={cn("no-print fixed inset-x-0 z-[65] px-3 pt-3 transition-transform duration-500 ease-out-expo sm:px-5 sm:pt-4", away && "-translate-y-[160%]")}>
-        <div className={cn("relative mx-auto flex max-w-[calc(var(--content-max)+var(--gutter)*2)] items-center justify-between gap-2 rounded-full py-2 pl-3 pr-2 bg-white/95 shadow-paper ring-1 ring-ink/10 backdrop-blur-xl sm:gap-3 sm:pl-5")}>
+        <div className={cn("relative mx-auto flex max-w-[calc(var(--content-max)+var(--gutter)*2)] items-center justify-between gap-2 rounded-full py-2 pl-3 pr-2 bg-white/95 shadow-paper ring-1 ring-ink/10 sm:gap-3 sm:pl-5")}>
           <Link href="/" aria-label="Organic Spices, home" className="shrink-0 rounded-full py-0.5">
             <Logo />
           </Link>
