@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GitCompareArrows, Heart, Share2 } from "lucide-react";
-import { defaultVariant, getVariant, type Product } from "@/data/products";
+import { defaultVariant, getVariant, inStock, type Product } from "@/data/products";
 import { BRAND } from "@/data/brand";
 import { formatPKR } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -24,6 +24,8 @@ export function BuyBox({ product, compact, onAdded }: { product: Product; compac
   const toast = useUIStore((s) => s.toast);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const variant = getVariant(product, size) ?? defaultVariant(product);
+  const out = !inStock(variant);
+  const few = !out && variant.stock !== undefined && variant.stock <= BRAND.lowStock;
 
   const share = async () => {
     const url = `${window.location.origin}/product/${product.slug}`;
@@ -52,28 +54,36 @@ export function BuyBox({ product, compact, onAdded }: { product: Product; compac
             <label key={v.id} className={cn("cursor-pointer rounded-lg border-[1.5px] px-4 py-2.5 text-sm font-semibold has-focus-visible:outline-3 has-focus-visible:outline-haldi", v.id === size ? "border-ink bg-ink/5" : "border-[#cfc8bd]")}>
               <input type="radio" name={`size-${product.slug}`} value={v.id} checked={v.id === size} onChange={() => setSize(v.id)} className="sr-only" />
               {v.label}
-              <span className="tnum block text-xs font-normal text-muted">{formatPKR(v.price)}</span>
+              <span className="tnum block text-xs font-normal text-muted">{inStock(v) ? formatPKR(v.price) : "Sold out"}</span>
             </label>
           ))}
         </div>
       </fieldset>
+
+      {(out || few) && (
+        <p role="status" className={cn("mt-3 text-sm font-semibold", out ? "text-chilli-deep" : "text-muted")}>
+          {out ? "This size is sold out." : `Only ${variant.stock} left.`}
+        </p>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <QtyStepper value={quantity} onChange={setQuantity} name={product.name} />
         <button
           type="button"
           className="btn btn-primary min-w-44 flex-1"
+          disabled={out}
           onClick={() => {
             add(product.slug, variant.id, quantity);
             onAdded?.();
           }}
         >
-          Add to bag
+          {out ? "Sold out" : "Add to bag"}
         </button>
       </div>
       <button
         type="button"
         className="btn btn-secondary mt-3 w-full"
+        disabled={out}
         onClick={() => {
           add(product.slug, variant.id, quantity, false);
           setDrawerOpen(false);

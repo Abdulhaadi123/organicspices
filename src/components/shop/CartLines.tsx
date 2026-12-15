@@ -35,7 +35,18 @@ export function CartLines({ totals, onNavigate, compact }: { totals: Totals; onN
               <p className="tnum shrink-0 font-bold">{formatPKR(i.total)}</p>
             </div>
             <div className="mt-2.5 flex items-center gap-3">
-              <QtyStepper small value={i.quantity} onChange={(n) => setQuantity(i.key, n)} name={i.product.name} />
+              <QtyStepper
+                small
+                value={i.quantity}
+                onChange={(n) => {
+                  const limit = i.variant.stock;
+                  if (limit !== undefined && n > limit) {
+                    setQuantity(i.key, Math.max(1, limit));
+                    toast(`Only ${limit} of ${i.product.name}, ${i.variant.label} in stock`);
+                  } else setQuantity(i.key, n);
+                }}
+                name={i.product.name}
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -69,7 +80,9 @@ export function FreeDeliveryMeter({ totals }: { totals: Totals }) {
   );
 }
 
-export function TotalRows({ totals }: { totals: Totals }) {
+type TotalsLike = Pick<Totals, "subtotal" | "savings" | "delivery" | "total"> & { discount?: number };
+
+export function TotalRows({ totals, couponCode }: { totals: TotalsLike; couponCode?: string }) {
   return (
     <dl className="space-y-2 text-[0.95rem]">
       <div className="flex justify-between">
@@ -80,6 +93,12 @@ export function TotalRows({ totals }: { totals: Totals }) {
         <div className="flex justify-between text-chilli">
           <dt>You save</dt>
           <dd className="tnum font-semibold">{formatPKR(totals.savings)}</dd>
+        </div>
+      )}
+      {!!totals.discount && totals.discount > 0 && (
+        <div className="flex justify-between text-chilli">
+          <dt>Coupon{couponCode ? ` ${couponCode}` : ""}</dt>
+          <dd className="tnum font-semibold">− {formatPKR(totals.discount)}</dd>
         </div>
       )}
       <div className="flex justify-between">

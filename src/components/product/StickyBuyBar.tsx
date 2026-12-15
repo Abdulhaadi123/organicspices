@@ -2,7 +2,7 @@
 
 /** On phones, keeps the add button in reach once the main one has scrolled away. */
 import { useEffect, useState } from "react";
-import { defaultVariant, type Product } from "@/data/products";
+import { defaultVariant, inStock, type Product } from "@/data/products";
 import { formatPKR } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useAddToBag } from "./useActions";
@@ -28,8 +28,8 @@ export function StickyBuyBar({ product }: { product: Product }) {
           {formatPKR(variant.price)}, {variant.label}
         </p>
       </div>
-      <button type="button" className="btn btn-primary" onClick={() => add(product.slug, variant.id)}>
-        Add to bag
+      <button type="button" className="btn btn-primary" disabled={!inStock(variant)} onClick={() => add(product.slug, variant.id)}>
+        {inStock(variant) ? "Add to bag" : "Sold out"}
       </button>
     </div>
   );

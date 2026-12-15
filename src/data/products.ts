@@ -5,8 +5,10 @@
 
 import { GROCERY, SHELF_WASH } from "./grocery";
 
-export type CategoryId = "whole" | "ground" | "blends" | "dryfruits" | "pulses" | "ghee" | "rice" | "tea" | "gifts";
-export type SizeId = "50g" | "100g" | "250g" | "500g" | "1kg" | "2kg" | "5kg" | "10kg" | "20kg" | "250ml" | "500ml" | "1l" | "3l" | "5l" | "set";
+/** A shelf's id. The built-in ones are whole, ground, blends, dryfruits, pulses, ghee, rice, tea and gifts; the owner can add more. */
+export type CategoryId = string;
+/** A size's id, like 100g or 1l. The owner can add sizes of their own. */
+export type SizeId = string;
 
 export interface Variant {
   id: SizeId;
@@ -14,6 +16,8 @@ export interface Variant {
   price: number;
   /** a higher earlier price, shown struck through */
   compareAt?: number;
+  /** how many are on the shelf; missing means the shop does not count this size */
+  stock?: number;
 }
 
 export interface Picture {
@@ -42,6 +46,13 @@ export interface Product {
   images: Picture[];
   /** the soft colour of the card this product stands on */
   wash: string;
+  /** false hides it from the shop (the admin still lists it) */
+  published?: boolean;
+  sku?: string;
+  /** the average of the approved reviews, kept up to date by the server */
+  rating?: { avg: number; count: number };
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const weights = (small: number, medium: number, large: number, was?: number): Variant[] => [
@@ -639,9 +650,22 @@ const WASH: Record<string, string> = {
   "grill-spice-set": "#f1d6d0",
 };
 
-export const PRODUCTS: Product[] = [...SINGLES, ...GROCERY, ...SETS].map((p) => ({ ...p, wash: WASH[p.slug] ?? SHELF_WASH[p.category] ?? "#ece4d6" }));
+/** The built-in catalogue. It is what the shop shows until the owner imports it into the admin and starts changing it. */
+export const DEFAULT_PRODUCTS: Product[] = [...SINGLES, ...GROCERY, ...SETS].map((p) => ({ ...p, wash: WASH[p.slug] ?? SHELF_WASH[p.category] ?? "#ece4d6" }));
 
-const bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
+/**
+ * The products the shop shows right now. It is one array that is filled in place (see replaceProducts), so every file
+ * that imports it sees the owner's saved catalogue as soon as it arrives, without any file having to change.
+ */
+export const PRODUCTS: Product[] = [...DEFAULT_PRODUCTS];
+
+let bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
+
+/** Swap the shop's products for a new list, keeping the same array and index. Unpublished products are left out. */
+export function replaceProducts(list: Product[]): void {
+  PRODUCTS.splice(0, PRODUCTS.length, ...list.filter((p) => p.published !== false));
+  bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
+}
 
 export const getProduct = (slug: string) => bySlug.get(slug);
 
@@ -653,6 +677,12 @@ export const defaultVariant = (p: Product) => p.variants[Math.min(1, p.variants.
 export const getVariant = (p: Product, id: string) => p.variants.find((v) => v.id === id);
 
 export const fromPrice = (p: Product) => Math.min(...p.variants.map((v) => v.price));
+
+/** True when a size can be bought: its stock is not counted, or at least one is left. */
+export const inStock = (v: Variant) => v.stock === undefined || v.stock > 0;
+
+/** True when every size of a product is sold out. */
+export const soldOut = (p: Product) => p.variants.every((v) => !inStock(v));
 
 export const onSale = (p: Product) => p.variants.some((v) => v.compareAt && v.compareAt > v.price);
 

@@ -717,3 +717,29 @@ html:has(dialog[open]) {
     display: none !important;
   }
 }
+
+/* The admin uses the same fields and buttons as the shop, a little smaller so tables and forms stay compact. */
+[data-admin-shell] .field {
+  min-height: 2.6rem;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.95rem;
+}
+[data-admin-shell] textarea.field {
+  min-height: 5rem;
+  line-height: 1.5;
+}
+[data-admin-shell] select.field {
+  padding-right: 2.25rem;
+  background-position: right 0.8rem center;
+}
+[data-admin-shell] .btn {
+  min-height: 2.6rem;
+  padding: 0.45rem 1.2rem;
+  font-size: 0.92rem;
+}
+
+.add-square:disabled {
+  background: #c9c1b4;
+  color: #6c6258;
+  cursor: not-allowed;
+}

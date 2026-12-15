@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRAND } from "@/data/brand";
-import { FOOTER_NAV } from "@/data/nav";
+import { CONTENT } from "@/data/content";
+import { footerNav } from "@/data/nav";
 import { Logo } from "@/components/brand/Logo";
 import { Newsletter } from "./Newsletter";
 
@@ -12,7 +13,7 @@ export function SiteFooter() {
           <Link href="/" aria-label={`${BRAND.name} home`} className="inline-block">
             <Logo tone="cream" />
           </Link>
-          <p className="mt-4 max-w-[40ch] text-cream/70">{BRAND.description}</p>
+          <p className="mt-4 max-w-[40ch] text-cream/70">{CONTENT.footer.about || BRAND.description}</p>
         </div>
         <div>
           <h2 className="h-sub">Recipes and new arrivals by email</h2>
@@ -21,7 +22,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="page grid grid-cols-2 gap-8 border-t border-white/12 py-10 sm:grid-cols-4">
-        {FOOTER_NAV.map((col) => (
+        {footerNav().map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <p className="font-display font-bold">{col.title}</p>
             <ul className="mt-3 space-y-2.5 text-[0.95rem] text-cream/72">
@@ -40,7 +41,7 @@ export function SiteFooter() {
         <p>
           © {new Date().getFullYear()} {BRAND.name}
         </p>
-        <p>Cash on delivery. Prices in Pakistani rupees.</p>
+        <p>{CONTENT.footer.note}</p>
       </div>
     </footer>
   );

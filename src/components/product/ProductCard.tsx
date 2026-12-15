@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Eye, GitCompareArrows, Plus } from "lucide-react";
-import { defaultVariant, onSale, type Product } from "@/data/products";
+import { defaultVariant, inStock, onSale, soldOut, type Product } from "@/data/products";
 import { cn } from "@/lib/cn";
 import { useUIStore } from "@/store/useUIStore";
 import { Price } from "@/components/ui/Price";
@@ -19,6 +19,8 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   const compare = useCompare(product);
   const variant = defaultVariant(product);
   const second = product.images[1];
+  const out = soldOut(product);
+  const addable = product.variants.find(inStock) ?? variant;
 
   return (
     <article className="group flex h-full flex-col">
@@ -30,6 +32,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5 text-xs font-bold">
           {onSale(product) && <span className="rounded bg-chilli px-2 py-1 text-white">Sale</span>}
           {product.isNew && <span className="rounded bg-ink px-2 py-1 text-white">New</span>}
+          {out && <span className="rounded bg-white px-2 py-1 text-ink ring-1 ring-black/15">Sold out</span>}
         </div>
         <div className="absolute right-2.5 top-2.5 flex flex-col gap-2">
           <WishlistButton product={product} />
@@ -54,7 +57,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             <Price amount={variant.price} compareAt={variant.compareAt} />
             <span className="block text-sm text-muted">{variant.label}</span>
           </p>
-          <button type="button" className="add-square" onClick={() => add(product.slug, variant.id)} aria-label={`Add ${product.name}, ${variant.label}, to bag`}>
+          <button type="button" className="add-square" disabled={out} onClick={() => add(product.slug, addable.id)} aria-label={out ? `${product.name} is sold out` : `Add ${product.name}, ${addable.label}, to bag`}>
             <Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>

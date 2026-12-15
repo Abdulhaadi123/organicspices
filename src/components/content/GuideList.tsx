@@ -8,21 +8,22 @@ import { CATEGORIES } from "@/data/catalog";
 import { GUIDE } from "@/data/guide";
 import { HEAT_LABEL, PRODUCTS, type CategoryId } from "@/data/products";
 
-const ROWS = PRODUCTS.filter((p) => GUIDE[p.slug]);
-const TABS: { id: "all" | CategoryId; label: string }[] = [{ id: "all", label: "All" }, ...CATEGORIES.filter((c) => c.id === "whole" || c.id === "ground" || c.id === "blends").map((c) => ({ id: c.id, label: c.name }))];
+/** The spices in the guide, built when drawn because the catalogue can change. */
+const guideRows = () => PRODUCTS.filter((p) => GUIDE[p.slug]);
+const guideTabs = (): { id: "all" | CategoryId; label: string }[] => [{ id: "all", label: "All" }, ...CATEGORIES.filter((c) => c.id === "whole" || c.id === "ground" || c.id === "blends").map((c) => ({ id: c.id, label: c.name }))];
 
 /** Every spice with its taste and the moment to add it. Filter by type or search by name. */
 export function GuideList() {
   const [tab, setTab] = useState<"all" | CategoryId>("all");
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const rows = useMemo(() => ROWS.filter((p) => (tab === "all" || p.category === tab) && (!q || `${p.name} ${p.local ?? ""}`.toLowerCase().includes(q))), [tab, q]);
+  const rows = useMemo(() => guideRows().filter((p) => (tab === "all" || p.category === tab) && (!q || `${p.name} ${p.local ?? ""}`.toLowerCase().includes(q))), [tab, q]);
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div role="group" aria-label="Type of spice" className="flex flex-wrap gap-2">
-          {TABS.map((t) => (
+          {guideTabs().map((t) => (
             <button key={t.id} type="button" className="chip" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
               {t.label}
             </button>

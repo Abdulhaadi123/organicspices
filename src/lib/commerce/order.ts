@@ -1,5 +1,6 @@
 /** Checkout fields, their rules and the shape of a placed order. */
 import { z } from "zod";
+import type { ServerOrder } from "./orders";
 import type { CartLine, DeliveryMethod } from "./pricing";
 
 const PK_MOBILE = /^(?:\+92|0092|92|0)3\d{9}$/;
@@ -37,6 +38,8 @@ export interface Order {
   customer: CheckoutValues;
   method: DeliveryMethod;
   lines: CartLine[];
+  /** the order as the shop's server saved it (only when the shop is connected to its database) */
+  server?: ServerOrder;
 }
 
 export const ORDER_STEPS = ["Order placed", "Packed", "On the way", "Delivered"] as const;

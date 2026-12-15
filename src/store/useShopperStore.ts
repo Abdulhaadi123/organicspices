@@ -7,7 +7,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Address, Order } from "@/lib/commerce/order";
-import { getProduct } from "@/data/products";
 
 export const COMPARE_LIMIT = 4;
 
@@ -41,7 +40,8 @@ interface ShopperState {
   addOrder: (order: Order) => void;
 }
 
-const known = (slugs: unknown) => (Array.isArray(slugs) ? slugs.filter((s): s is string => typeof s === "string" && !!getProduct(s)) : []);
+/** Only the shape is checked here: the saved catalogue may not have arrived yet when this device's lists are read. */
+const known = (slugs: unknown) => (Array.isArray(slugs) ? slugs.filter((s): s is string => typeof s === "string" && s.length < 100) : []);
 
 export const useShopperStore = create<ShopperState>()(
   persist(

@@ -10,8 +10,17 @@ const securityHeaders = [
 /** The pictures keep their names when they are re-rendered, so they are cached for a day and refreshed quietly after that. */
 const pictureCache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
 
+/** The shop's own Cloudinary account, read from the same settings the admin uses. Pictures from any other account are not optimised. */
+function cloudinaryName(): string | null {
+  const fromUrl = (process.env.CLOUDINARY_URL ?? "").match(/@([A-Za-z0-9_-]+)\s*["']?\s*$/)?.[1];
+  const name = fromUrl ?? process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  return name && /^[A-Za-z0-9_-]+$/.test(name) ? name : null;
+}
+const cloud = cloudinaryName();
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  images: cloud ? { remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${cloud}/image/upload/**` }] } : undefined,
   poweredByHeader: false,
   devIndicators: false,
   agentRules: false,

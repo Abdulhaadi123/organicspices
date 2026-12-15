@@ -66,7 +66,7 @@ export function Orders() {
                   {date(o.placedAt)}, {totals.count} {totals.count === 1 ? "item" : "items"}
                 </p>
               </div>
-              <p className="tnum font-bold">{formatPKR(totals.total)}</p>
+              <p className="tnum font-bold">{formatPKR(o.server?.total ?? totals.total)}</p>
             </div>
             <p className="mt-2 text-muted">{totals.items.map((i) => `${i.product.name} (${i.variant.label})`).join(", ")}</p>
             <div className="mt-3 flex flex-wrap gap-2">

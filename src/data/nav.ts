@@ -45,7 +45,8 @@ export const QUICK_LINKS = [
   { label: "Contact us", href: "/contact" },
 ];
 
-export const FOOTER_NAV = [
+/** Built when asked, not when the file loads, because the shelves and collections can change. */
+export const footerNav = () => [
   { title: "Shop", links: [{ label: "All products", href: "/shop" }, ...CATEGORIES.map((c) => ({ label: c.name, href: `/category/${c.id}` }))] },
   { title: "Collections", links: COLLECTIONS.map((c) => ({ label: c.name, href: `/collections/${c.slug}` })) },
   {

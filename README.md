@@ -36,14 +36,18 @@ npm run dev          # http://localhost:3000
 - About, contact, questions, delivery, returns, privacy and terms
 - Works from small phones to wide screens. With "reduce motion" turned on, the scenes show as still pictures.
 
-## This is the front end only
+## The admin and the database
 
-There is no server or database yet.
+The shop runs on its built-in products as it is. To manage everything from a screen, set up the database and the admin
+sign in with [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md). After that `/admin` can change:
 
-- Orders and account details are saved in the visitor's own browser. Nothing is sent to anyone.
-- Passwords are checked for length and then thrown away. They are never stored.
-- The contact and newsletter forms do not send anything.
-- The site has no preview banner. Orders are not sent anywhere yet, and the site stays hidden from search engines until `preview` is set to `false` in `src/data/brand.ts`.
+- products, sizes, prices, stock, pictures, shelves and collections
+- orders (confirm, pack, ship, deliver, cancel), coupons, reviews, messages, newsletter sign ups and search words
+- the wording of the home page, About, Questions, Delivery, Returns, Privacy, Terms and the footer
+- the shop's name, contact details, delivery charges and whether it is still in preview
+
+Without the settings, orders and account details are saved in the visitor's own browser and the forms do not send
+anything. Customer sign up and sign in are still a local demo.
 
 ## Before you sell anything
 
@@ -52,18 +56,18 @@ These are samples and need your real details:
 | What | Where |
 | --- | --- |
 | Shop name and description | `src/data/brand.ts` |
-| Products, text and prices | `src/data/products.ts` |
+| Products, text and prices | Admin, Products (built-in list in `src/data/products.ts`) |
 | Delivery charges and the free delivery amount | `src/data/brand.ts` |
-| Delivery, returns, privacy and terms wording | `src/app/shipping`, `returns`, `privacy`, `terms` |
+| Delivery, returns, privacy and terms wording | Admin, Pages and text (built-in text in `src/data/content.ts`) |
 | Journal articles and the spice guide | `src/data/journal.ts`, `src/data/guide.ts` (read every line against how you really cook and pack) |
-| Common questions | `src/data/faq.ts` |
+| Common questions | Admin, Pages and text, Questions |
 | Product pictures | `public/products/` (replace with photographs of your own jars) |
 
-The journal does not make health claims, and there are no customer reviews. Do not add either unless they are true and
-can be shown.
+The journal does not make health claims. Customer reviews only show after you approve them in the admin, and only real
+ones should ever be approved. Do not add health claims unless they are true and can be shown.
 
-Only call a product "certified organic" if you hold the certificate. When everything is real and orders reach you, set
-`preview: false` in `src/data/brand.ts` to remove the preview notices.
+Only call a product "certified organic" if you hold the certificate. When everything is real and orders reach you, switch off
+"Preview mode" in the admin under Settings to remove the preview notices.
 
 Copy `.env.example` to `.env.local` to set the public address of the site.
 

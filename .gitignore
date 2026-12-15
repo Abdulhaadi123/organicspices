@@ -15,3 +15,6 @@ __pycache__/
 *.pyc
 render/out/
 render/cache/
+
+# the local file database used to try the admin without Firebase
+/.data/

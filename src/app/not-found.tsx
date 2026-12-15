@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { StoreChrome } from "@/components/shell/StoreChrome";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function NotFound() {
   return (
+    <StoreChrome>
     <div className="page section">
       <EmptyState page title="We could not find that page" text="The link may be old, or the product may no longer be on the shelf.">
         <Link href="/shop" className="btn btn-primary">
@@ -13,5 +15,6 @@ export default function NotFound() {
         </Link>
       </EmptyState>
     </div>
+    </StoreChrome>
   );
 }

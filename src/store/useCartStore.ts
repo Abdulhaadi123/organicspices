@@ -3,7 +3,7 @@
 /** Adapted from the Baddie bag: the browser keeps only what and how many, never prices. */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { MAX_QTY, isValidLine, lineKey, type CartLine } from "@/lib/commerce/pricing";
+import { MAX_QTY, isCartShape, lineKey, type CartLine } from "@/lib/commerce/pricing";
 
 interface CartState {
   lines: CartLine[];
@@ -51,7 +51,7 @@ export const useCartStore = create<CartState>()(
       partialize: (s) => ({ lines: s.lines }),
       merge: (persisted, current) => {
         const lines = (persisted as Partial<CartState> | undefined)?.lines;
-        return { ...current, lines: Array.isArray(lines) ? lines.filter(isValidLine) : [] };
+        return { ...current, lines: Array.isArray(lines) ? lines.filter(isCartShape) : [] };
       },
     }
   )

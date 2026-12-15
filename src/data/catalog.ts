@@ -8,9 +8,11 @@ export interface Category {
   intro: string;
   image: string;
   wash: string;
+  /** hidden shelves stay in the admin but are not shown in the shop */
+  hidden?: boolean;
 }
 
-export const CATEGORIES: Category[] = [
+export const DEFAULT_CATEGORIES: Category[] = [
   { id: "whole", name: "Whole spices", short: "Seeds, pods, bark and leaves", intro: "Whole spices hold their aroma longer than ground ones. Toast, crush or grind them as you cook.", image: "/categories/whole.webp", wash: "#e2e5cf" },
   { id: "ground", name: "Ground spices", short: "Ready to use powders", intro: "The powders behind everyday cooking. Buy smaller jars and use them while the colour and aroma are strong.", image: "/categories/ground.webp", wash: "#f5e3b5" },
   { id: "blends", name: "Masala blends", short: "Balanced mixes", intro: "Blends mixed in set proportions, so a dish tastes the same every time you make it.", image: "/categories/blends.webp", wash: "#ebd8c8" },
@@ -22,7 +24,14 @@ export const CATEGORIES: Category[] = [
   { id: "gifts", name: "Gift sets", short: "Boxes and jar sets", intro: "Matching jars and a filled masala box, for weddings, Eid and new homes.", image: "/categories/gifts.webp", wash: "#e3e0da" },
 ];
 
+/** The shelves the shop shows right now: filled in place from the saved shelves, like PRODUCTS. */
+export const CATEGORIES: Category[] = [...DEFAULT_CATEGORIES];
+
 export const getCategory = (id: string) => CATEGORIES.find((c) => c.id === id);
+
+export function replaceCategories(list: Category[]): void {
+  CATEGORIES.splice(0, CATEGORIES.length, ...list.filter((c) => !c.hidden));
+}
 
 export const inCategory = (id: CategoryId) => PRODUCTS.filter((p) => p.category === id);
 
@@ -34,9 +43,10 @@ export interface Collection {
   products: string[];
   image: string;
   wash: string;
+  hidden?: boolean;
 }
 
-export const COLLECTIONS: Collection[] = [
+export const DEFAULT_COLLECTIONS: Collection[] = [
   {
     slug: "biryani-and-pulao",
     name: "Biryani and pulao",
@@ -128,6 +138,12 @@ export const COLLECTIONS: Collection[] = [
     wash: "#e9d6c3",
   },
 ];
+
+export const COLLECTIONS: Collection[] = [...DEFAULT_COLLECTIONS];
+
+export function replaceCollections(list: Collection[]): void {
+  COLLECTIONS.splice(0, COLLECTIONS.length, ...list.filter((c) => !c.hidden));
+}
 
 export const getCollection = (slug: string) => COLLECTIONS.find((c) => c.slug === slug);
 

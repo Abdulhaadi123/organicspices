@@ -13,23 +13,23 @@ import { useGSAP } from "@gsap/react";
 import { Banknote, Plus, RotateCcw, Truck } from "lucide-react";
 import { useAddToBag } from "@/components/product/useActions";
 import { BRAND } from "@/data/brand";
+import { CONTENT } from "@/data/content";
 import hero from "@/data/hero-box.json";
 import { defaultVariant, getProduct } from "@/data/products";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
+import { fillTokens } from "@/lib/richtext";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /** keep in step with the .hero-track rules in globals.css */
 const HELD = "(min-aspect-ratio: 11/10) and (min-height: 36rem)";
 
-const PROMISES = [
+/** The three short promises under the buttons. Built when drawn, because the delivery terms can change. */
+const promises = () => [
   { icon: Banknote, text: "Cash on delivery" },
-  {
-    icon: Truck,
-    text: `Free delivery over ${formatPKR(BRAND.delivery.freeFrom)}`,
-  },
-  { icon: RotateCcw, text: "7 day returns" },
+  { icon: Truck, text: BRAND.delivery.freeFrom > 0 ? `Free delivery over ${formatPKR(BRAND.delivery.freeFrom)}` : "Delivery across Pakistan" },
+  { icon: RotateCcw, text: `${BRAND.returnDays} day returns` },
 ];
 
 export function Hero() {
@@ -39,6 +39,8 @@ export function Hero() {
   const add = useAddToBag();
   const box = getProduct("masala-box")!;
   const boxSize = defaultVariant(box);
+  const heroText = fillTokens(CONTENT.home.heroText);
+  const sentences = heroText.split(/(?<=[.!?])\s+/);
 
   // the box turns and grows a little as you scroll. Two custom properties are all that change, once per frame.
   useGSAP(
@@ -97,11 +99,11 @@ export function Hero() {
               id="hero-title"
               className="font-display text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[min(7.4vw,3.8rem)] [@media(min-aspect-ratio:11/10)]:text-[clamp(2.6rem,min(5.1vw,10svh),4.9rem)]"
             >
-              Groceries for everyday cooking
+              {fillTokens(CONTENT.home.heroTitle)}
             </h1>
             <p className="mt-3 max-w-[40ch] leading-relaxed text-ink/75 sm:mt-4 sm:text-lg">
-              Spices, daal, ghee, dry fruits and rice, in one order. Start with our filled masala box, the seven spices most dishes need.
-              <span className="max-sm:hidden"> Or shop by shelf.</span>
+              {sentences.length > 2 ? sentences.slice(0, -1).join(" ") : heroText}
+              {sentences.length > 2 && <span className="max-sm:hidden"> {sentences[sentences.length - 1]}</span>}
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3">
               <button type="button" onClick={() => add(box.slug, boxSize.id)} className="btn btn-primary max-sm:px-4 max-sm:text-[0.9rem] sm:min-h-[3.4rem] sm:px-[1.9rem]">
@@ -112,7 +114,7 @@ export function Hero() {
               </Link>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[0.84rem] font-semibold text-ink/80 max-sm:hidden">
-              {PROMISES.map(({ icon: Icon, text }) => (
+              {promises().map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-2">
                   <Icon className="h-[1.15rem] w-[1.15rem] text-chilli" strokeWidth={1.8} aria-hidden="true" />
                   {text}

@@ -4,19 +4,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ShoppingBag } from "lucide-react";
 import { BRAND } from "@/data/brand";
 import { useHydrated } from "@/hooks/useHydrated";
+import { api } from "@/lib/api";
 import { PROVINCES, checkoutSchema, newOrderRef, readForm } from "@/lib/commerce/order";
-import { priceCart, type DeliveryMethod } from "@/lib/commerce/pricing";
+import type { ServerOrder } from "@/lib/commerce/orders";
+import type { DeliveryMethod } from "@/lib/commerce/pricing";
 import { formatPKR } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useCartStore } from "@/store/useCartStore";
+import { useCouponStore } from "@/store/useCouponStore";
 import { useShopperStore } from "@/store/useShopperStore";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input, Select, Textarea } from "@/components/ui/Field";
 import { TotalRows } from "./CartLines";
+import { CouponBox } from "./CouponBox";
+import { useBagTotals } from "./useTotals";
 
 function Step({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -50,9 +55,11 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [addressId, setAddressId] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [formError, setFormError] = useState("");
+  const requestId = useRef<string | null>(null);
+  const { totals, coupon } = useBagTotals(method);
 
   if (!hydrated) return <div className="min-h-[60vh]" />;
-  const totals = priceCart(lines, method);
 
   if (!totals.items.length && !placing)
     return (
@@ -65,7 +72,7 @@ export function CheckoutForm() {
 
   const saved = addresses.find((a) => a.id === addressId) ?? addresses[0];
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const result = readForm(checkoutSchema, new FormData(form));
@@ -76,11 +83,49 @@ export function CheckoutForm() {
       return;
     }
     setErrors({});
+    setFormError("");
     setPlacing(true);
-    const order = { ref: newOrderRef(), placedAt: new Date().toISOString(), customer: result.values, method, lines };
-    addOrder(order);
+
+    // not connected to a database yet: the order is kept on this device only
+    if (!BRAND.live) {
+      const order = { ref: newOrderRef(), placedAt: new Date().toISOString(), customer: result.values, method, lines };
+      addOrder(order);
+      clear();
+      router.push(`/order-confirmation?ref=${order.ref}`);
+      return;
+    }
+
+    // one id per checkout, so a double click or a retry places the order once
+    requestId.current ??= crypto.randomUUID();
+    const res = await api<{ order: ServerOrder }>("POST", "/api/orders", {
+      requestId: requestId.current,
+      lines: lines.map((l) => ({ slug: l.slug, size: l.size, quantity: l.quantity })),
+      couponCode: coupon?.code ?? null,
+      delivery: method,
+      customer: result.values,
+      expectedTotal: totals.total,
+    });
+    if (!res.ok) {
+      setPlacing(false);
+      if (res.code === "price-changed") {
+        requestId.current = null;
+        setFormError("A price or the delivery charge changed while you were shopping. We have updated your bag. Please check the total and place the order again.");
+        router.refresh();
+        return;
+      }
+      if (res.fields) {
+        const mapped: Record<string, string> = {};
+        for (const [k, v] of Object.entries(res.fields)) mapped[k.replace(/^customer\./, "")] = v;
+        setErrors(mapped);
+      }
+      setFormError(res.error);
+      return;
+    }
+    const placed = res.data.order;
+    addOrder({ ref: placed.number, placedAt: placed.createdAt, customer: result.values, method, lines, server: placed });
     clear();
-    router.push(`/order-confirmation?ref=${order.ref}`);
+    useCouponStore.getState().clear();
+    router.push(`/order-confirmation?ref=${placed.number}`);
   };
 
   const standardFee = totals.subtotal >= BRAND.delivery.freeFrom ? "Free" : formatPKR(BRAND.delivery.standard);
@@ -144,8 +189,8 @@ export function CheckoutForm() {
 
         <Step title="Delivery method">
           <div className="space-y-2.5">
-            <Choice name="delivery" value="standard" checked={method === "standard"} onChange={() => setMethod("standard")} title="Standard delivery" text="3 to 5 working days" aside={standardFee} />
-            <Choice name="delivery" value="express" checked={method === "express"} onChange={() => setMethod("express")} title="Express delivery" text="1 to 2 working days in major cities" aside={formatPKR(BRAND.delivery.express)} />
+            <Choice name="delivery" value="standard" checked={method === "standard"} onChange={() => setMethod("standard")} title="Standard delivery" text={BRAND.eta.standard} aside={standardFee} />
+            <Choice name="delivery" value="express" checked={method === "express"} onChange={() => setMethod("express")} title="Express delivery" text={BRAND.eta.express} aside={formatPKR(BRAND.delivery.express)} />
           </div>
         </Step>
 
@@ -175,11 +220,20 @@ export function CheckoutForm() {
             </li>
           ))}
         </ul>
-        <TotalRows totals={totals} />
+        <div className="mb-4">
+          <CouponBox totals={totals} coupon={coupon} />
+        </div>
+        <TotalRows totals={totals} couponCode={coupon?.code} />
+        {formError && (
+          <p role="alert" className="mt-4 rounded-md bg-[#f9e3df] px-3 py-2 text-sm font-semibold text-chilli-deep">
+            {formError}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary mt-5 w-full" disabled={placing}>
           {placing ? "Placing order…" : "Place order"}
         </button>
-        {BRAND.preview && <p className="mt-3 text-sm text-muted">This is a preview store. Your order is saved on this device only and nothing is sent.</p>}
+        {BRAND.preview && !BRAND.live && <p className="mt-3 text-sm text-muted">This is a preview store. Your order is saved on this device only and nothing is sent.</p>}
+        {BRAND.preview && BRAND.live && <p className="mt-3 text-sm text-muted">Preview store: prices are examples.</p>}
         <p className="mt-2 text-sm text-muted">
           By placing an order you agree to the{" "}
           <Link href="/terms" className="underline">

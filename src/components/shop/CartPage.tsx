@@ -4,18 +4,17 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { pickProducts } from "@/data/products";
 import { useHydrated } from "@/hooks/useHydrated";
-import { priceCart } from "@/lib/commerce/pricing";
-import { useCartStore } from "@/store/useCartStore";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductRail } from "@/components/product/ProductRail";
 import { CartLines, FreeDeliveryMeter, TotalRows } from "./CartLines";
+import { CouponBox } from "./CouponBox";
+import { useBagTotals } from "./useTotals";
 
 export function CartPage() {
   const hydrated = useHydrated();
-  const lines = useCartStore((s) => s.lines);
+  const { totals, coupon } = useBagTotals();
   if (!hydrated) return <div className="min-h-[50vh]" />;
-  const totals = priceCart(lines);
   const inBag = new Set(totals.items.flatMap((i) => [i.slug, ...(i.product.contents ?? [])]));
   const suggested = pickProducts([...new Set(totals.items.flatMap((i) => i.product.pairsWith))].filter((s) => !inBag.has(s))).slice(0, 8);
 
@@ -40,7 +39,10 @@ export function CartPage() {
           <div className="mb-4">
             <FreeDeliveryMeter totals={totals} />
           </div>
-          <TotalRows totals={totals} />
+          <div className="mb-4">
+            <CouponBox totals={totals} coupon={coupon} />
+          </div>
+          <TotalRows totals={totals} couponCode={coupon?.code} />
           <Link href="/checkout" className="btn btn-primary mt-5 w-full">
             Proceed to checkout
           </Link>
