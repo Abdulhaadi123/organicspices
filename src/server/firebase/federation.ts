@@ -7,7 +7,7 @@ import { join } from "node:path";
  * Keyless access to Firebase from Vercel ("workload identity federation").
  *
  * Instead of a private key file that could leak, the shop proves who it is with a short-lived token that Vercel signs for
- * this one project. Google trusts that token (docs/FIREBASE_SETUP.md, Part E), swaps it for a one-hour access token of the
+ * this one project. Google trusts that token (docs/BACKEND_SETUP.md, "No key allowed?"), swaps it for a one-hour access token of the
  * Firebase service account, and Firestore / Firebase Auth are then used exactly as before.
  *
  * Google's libraries do the swapping; they only need to be told where to read the Vercel token from. That is a small file
@@ -130,7 +130,7 @@ export function keepFederationFresh(s: FederationSettings, now: number = Date.no
       throw new FederationError(
         token
           ? "The Vercel token for Firebase has expired. It is renewed with every request; check the server's clock and the OIDC setting."
-          : "No Vercel OIDC token was found, so the shop cannot sign in to Firebase without a key. In Vercel: Project -> Settings -> Security -> turn on \"Secure Backend Access with OIDC Federation\"; or add FIREBASE_SERVICE_ACCOUNT instead (docs/FIREBASE_SETUP.md)."
+          : "No Vercel OIDC token was found, so the shop cannot sign in to Firebase without a key. In Vercel: Project -> Settings -> Security -> turn on \"Secure Backend Access with OIDC Federation\"; or add FIREBASE_SERVICE_ACCOUNT instead (docs/BACKEND_SETUP.md)."
       );
     }
   }

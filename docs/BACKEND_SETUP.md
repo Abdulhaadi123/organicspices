@@ -36,6 +36,10 @@ page.
 2. Press **Generate new private key**, then **Generate key**. A `.json` file downloads. Keep it private.
 3. Open that file in a text editor and copy **everything** in it.
 
+> **No key allowed?** Some companies block keys. Google then says *"Key creation is not allowed on this service account"*
+> (the policy is `iam.disableServiceAccountKeyCreation`). You do not need a key: skip this step and use
+> **"Connect without a key"** at the end of this guide. It is also the safer way.
+
 ## 3. The admin sign in
 
 Choose the email and password you will use to sign in at `/admin`. The password must have at least 10 characters.
@@ -72,6 +76,38 @@ Use one you use nowhere else.
 
 When prices, products and wording are all real, switch off **Preview mode** in Settings. Until then the shop shows
 "prices are examples" notices and asks search engines not to list it.
+
+## Connect without a key (keyless)
+
+Instead of a key file, Vercel vouches for the shop with a short-lived token (valid for one hour) that it signs for this one
+project. Google trusts that token and lets the shop act as the Firebase service account. Nothing secret is stored and nothing
+needs rotating. It is free and needs **Owner** access to the Google Cloud project. Use it **instead of** step 2, and use
+`FIREBASE_WIF_...` instead of `FIREBASE_SERVICE_ACCOUNT` in step 5.
+
+**1. Vercel.** Open the project, then **Settings, Security**, and check that **Secure Backend Access with OIDC Federation** is on
+with **Issuer Mode: Team**. Your team name is in the address of the project: `vercel.com/TEAM/PROJECT`.
+
+**2. Google Cloud.** Open
+`https://console.cloud.google.com/iam-admin/workload-identity-pools?project=YOUR-FIREBASE-PROJECT-ID`.
+
+1. Press **Get started** if asked (Google switches on a few APIs, free).
+2. **Create a pool:** name `Vercel` (its ID becomes `vercel`).
+3. **Add a provider:** OpenID Connect (OIDC), name `Vercel` (ID `vercel`), Issuer URL `https://oidc.vercel.com/TEAM`,
+   allowed audience `https://vercel.com/TEAM`.
+4. **Attributes:** map `google.subject` to `assertion.sub`. Add the attribute condition
+   `assertion.sub.startsWith('owner:TEAM:project:PROJECT:environment:')` and save.
+5. Open the pool, then **Grant access**, then **Grant access using service account impersonation**. Choose the service account
+   whose name starts with `firebase-adminsdk`, attribute name `subject`, and the value
+   `owner:TEAM:project:PROJECT:environment:production`. Save. Do it once more with `...:environment:preview`.
+
+**3. Vercel variables** (none is secret): `FIREBASE_WIF_SERVICE_ACCOUNT` (the service account's email),
+`FIREBASE_WIF_PROJECT_NUMBER` (the digits next to "Project number" in Firebase, Project settings, General),
+`FIREBASE_PROJECT_ID`, plus `ADMIN_EMAIL`, `ADMIN_PASSWORD` and optionally `CLOUDINARY_URL`. Do not set
+`FIREBASE_SERVICE_ACCOUNT` as well (a key takes priority). Redeploy.
+
+**4. Check it.** Open `https://YOUR-SITE/api/health`. You want `"status":"ok"`, `"credentials":"vercel-oidc"` and
+`"database":"ok"`. If not, the page has a `"problem"` line that says what to check, and the Vercel log (search for `[health]`)
+has more.
 
 ## What each screen does
 
