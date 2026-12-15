@@ -2,7 +2,8 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
-import { adminLogin } from "./firebase/config";
+import { db } from "./db";
+import { adminLogin, backendMode } from "./firebase/config";
 import { ApiError } from "./http";
 
 /**
@@ -32,12 +33,26 @@ export function checkCredentials(email: string, password: string): boolean {
   return emailOk && passwordOk;
 }
 
+const revocation = () => db().collection("meta").doc("adminSession");
+
+/** When the owner last signed out. A cookie made before that moment no longer works, wherever a copy of it is. */
+async function signedOutAt(): Promise<number> {
+  if (backendMode() === "off") return 0;
+  return Number((await revocation().get()).data()?.signedOutAt) || 0;
+}
+
+/** Signs the owner out everywhere: every cookie made so far stops working (a copy that was stolen or left on another computer too). */
+export async function revokeAdminSessions(): Promise<void> {
+  await revocation().set({ signedOutAt: Date.now() });
+}
+
 /** The cookie value and its lifetime in seconds. */
 export function mintAdminSession(): { value: string; maxAge: number } {
   const login = adminLogin();
   if (!login) throw new ApiError(503, "admin-off", "The admin sign-in is not set up. Add ADMIN_EMAIL and ADMIN_PASSWORD (at least 10 characters) in Vercel.");
   const maxAge = DAYS * 24 * 60 * 60;
-  const body = `${login.email}.${Math.floor(Date.now() / 1000) + maxAge}`;
+  // email, when it was made (milliseconds), when it expires (seconds)
+  const body = `${login.email}.${Date.now()}.${Math.floor(Date.now() / 1000) + maxAge}`;
   return { value: `${Buffer.from(body).toString("base64url")}.${sign(login, body)}`, maxAge };
 }
 
@@ -67,8 +82,12 @@ export async function currentAdmin(): Promise<{ email: string } | null> {
     return null;
   }
   if (!equal(signature, sign(login, body))) return null;
-  const [email, exp] = [body.slice(0, body.lastIndexOf(".")), Number(body.slice(body.lastIndexOf(".") + 1))];
-  if (!Number.isFinite(exp) || exp * 1000 < Date.now() || email !== login.email) return null;
+  const parts = body.split(".");
+  const exp = Number(parts.pop());
+  const madeAt = Number(parts.pop());
+  const email = parts.join(".");
+  if (!Number.isFinite(exp) || !Number.isFinite(madeAt) || exp * 1000 < Date.now() || email !== login.email) return null;
+  if (madeAt <= (await signedOutAt())) return null;
   return { email };
 }
 

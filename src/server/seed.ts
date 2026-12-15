@@ -1,5 +1,6 @@
 import "server-only";
 import { DEFAULT_CATEGORIES, DEFAULT_COLLECTIONS } from "@/data/catalog";
+import { CONTENT_KEYS, DEFAULT_CONTENT } from "@/data/content";
 import { DEFAULT_PRODUCTS } from "@/data/products";
 import { DEFAULT_SETTINGS } from "@/data/settings";
 import { db, valueOf } from "./db";
@@ -17,6 +18,7 @@ export interface ImportResult {
   categories: { created: number; skipped: number };
   collections: { created: number; skipped: number };
   coupons: { created: number; skipped: number };
+  content: { created: number; skipped: number };
   settingsCreated: boolean;
 }
 
@@ -32,7 +34,7 @@ const STARTER_COUPONS = [
 ];
 
 /**
- * Copies the catalogue built into the code into the database: the products, shelves, collections, default settings and
+ * Copies the catalogue built into the code into the database: the products, shelves, collections, page texts, default settings and
  * two sample coupons. Safe to run again: anything already there is left alone unless `overwrite` is on, so it never
  * undoes the admin's edits. Until this has run, the shop keeps showing the built-in catalogue.
  */
@@ -44,6 +46,7 @@ export async function importStarterData(opts: ImportOptions, by = "admin"): Prom
     categories: { created: 0, skipped: 0 },
     collections: { created: 0, skipped: 0 },
     coupons: { created: 0, skipped: 0 },
+    content: { created: 0, skipped: 0 },
     settingsCreated: false,
   };
 
@@ -78,6 +81,17 @@ export async function importStarterData(opts: ImportOptions, by = "admin"): Prom
     } else {
       await ref.set({ ...c, usageCount: 0, createdAt: now });
       result.coupons.created++;
+    }
+  }
+
+  // the page texts (home, about, FAQ, delivery, returns, privacy, terms, footer): a copy of the built-in text, never over one the owner saved
+  for (const key of CONTENT_KEYS) {
+    const ref = firestore.collection("content").doc(key);
+    if ((await ref.get()).exists) {
+      result.content.skipped++;
+    } else {
+      await ref.set({ value: structuredClone(DEFAULT_CONTENT[key]), updatedAt: now });
+      result.content.created++;
     }
   }
 

@@ -51,6 +51,9 @@ Use one you use nowhere else.
 2. Open **Settings**, then **API Keys**, and copy the **API environment variable**. It looks like
    `cloudinary://123456:abcdef@yourcloud`.
 
+Add it to Vercel **before** the deploy you use for the first import. The shop reads the Cloudinary account name when it
+is built, so a deploy after adding `CLOUDINARY_URL` is needed (the admin panel tells you if this step was missed).
+
 ## 5. Put the settings into Vercel
 
 1. In Vercel open the project, then **Settings, Environment Variables**.
@@ -68,11 +71,19 @@ Use one you use nowhere else.
 ## 6. First sign in
 
 1. Open `https://your-site/admin` and sign in.
-2. On **Overview** press **Import starter data** once. This copies the built-in products, shelves, collections, a few
-   coupons and the page wording into the database so you can edit them. The shop looks the same after the import.
-   Running it again never overwrites what you changed.
+2. On **Overview** press **Import everything** once. This does three things:
+   - copies the built-in products, shelves, collections and a few coupons into the database,
+   - saves the page wording (home, about, delivery, returns and so on) so you can edit it,
+   - moves every product, shelf and collection picture to your Cloudinary account (about 200 pictures, a few minutes;
+     the bar shows progress). Without `CLOUDINARY_URL` the first two still run and the pictures stay on the site.
+
+   The shop looks the same after the import. Running it again never overwrites what you changed, and the picture step
+   only moves what is still missing, so it is safe to press again if it stops half way. Cloudinary downloads each picture
+   from your public site address, so the site must be reachable on the internet (not behind a Vercel login).
 3. Open **Stock** and enter how many of each size you really have. Each size starts at 50 as a sample.
 4. Open **Settings** and add your email, phone, WhatsApp number and delivery charges.
+
+**Sign out** signs you out on every device at once. Changing `ADMIN_PASSWORD` also signs everyone out.
 
 When prices, products and wording are all real, switch off **Preview mode** in Settings. Until then the shop shows
 "prices are examples" notices and asks search engines not to list it.

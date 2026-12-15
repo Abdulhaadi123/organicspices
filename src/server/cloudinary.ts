@@ -112,11 +112,13 @@ export interface UploadedImage {
   publicId: string;
 }
 
-/** Sends one picture to Cloudinary and returns where it can be seen. The caller has already checked it is a real picture. */
-export async function uploadImage(bytes: Buffer, contentType: string, extension: string): Promise<UploadedImage> {
-  const cfg = getCloudinaryConfig();
-  if (!cfg) throw new CloudinaryError("Cloudinary is not configured.");
-  const publicId = `${process.env.CLOUDINARY_FOLDER?.trim() || "organicspices/products"}/${Date.now().toString(36)}-${randomUUID().slice(0, 8)}`;
+type UploadFile = { bytes: Buffer; contentType: string; extension: string } | { url: string };
+
+/**
+ * One signed upload to Cloudinary. The picture is either sent as bytes or given as an https address that Cloudinary fetches
+ * itself (used to move the pictures that ship with the site onto Cloudinary). `extra` are more signed fields, such as overwrite.
+ */
+async function postSigned(cfg: CloudinaryConfig, publicId: string, file: UploadFile, extra: Record<string, string> = {}): Promise<UploadedImage> {
   const endpoint = `${apiBase()}/v1_1/${encodeURIComponent(cfg.cloudName)}/image/upload`;
 
   let lastMessage = "Cloudinary did not accept the picture.";
@@ -124,13 +126,15 @@ export async function uploadImage(bytes: Buffer, contentType: string, extension:
   // Cloudinary accounts sign with SHA-1 unless the owner switched them to SHA-256; the second try covers that.
   for (const algorithm of ["sha1", "sha256"] as const) {
     const timestamp = Math.floor(Date.now() / 1000);
-    const signed = { allowed_formats: FORMATS, public_id: publicId, timestamp };
+    const signed = { allowed_formats: FORMATS, public_id: publicId, timestamp, ...extra };
     const form = new FormData();
-    form.set("file", new Blob([new Uint8Array(bytes)], { type: contentType }), `photo.${extension}`);
+    if ("url" in file) form.set("file", file.url);
+    else form.set("file", new Blob([new Uint8Array(file.bytes)], { type: file.contentType }), `photo.${file.extension}`);
     form.set("api_key", cfg.apiKey);
     form.set("allowed_formats", FORMATS);
     form.set("public_id", publicId);
     form.set("timestamp", String(timestamp));
+    for (const [name, value] of Object.entries(extra)) form.set(name, value);
     form.set("signature", signUpload(signed, cfg.apiSecret, algorithm));
 
     let res: Response;
@@ -154,6 +158,25 @@ export async function uploadImage(bytes: Buffer, contentType: string, extension:
     if (!/signature/i.test(lastMessage)) break;
   }
   throw new CloudinaryError(lastMessage, lastStatus);
+}
+
+/** Sends one picture to Cloudinary and returns where it can be seen. The caller has already checked it is a real picture. */
+export async function uploadImage(bytes: Buffer, contentType: string, extension: string): Promise<UploadedImage> {
+  const cfg = getCloudinaryConfig();
+  if (!cfg) throw new CloudinaryError("Cloudinary is not configured.");
+  const publicId = `${process.env.CLOUDINARY_FOLDER?.trim() || "organicspices/products"}/${Date.now().toString(36)}-${randomUUID().slice(0, 8)}`;
+  return postSigned(cfg, publicId, { bytes, contentType, extension });
+}
+
+/**
+ * Has Cloudinary fetch a picture from a public address and keep it under a fixed name. Running it again for the same name
+ * replaces the picture instead of adding a copy, so a repeated import never piles up duplicates.
+ */
+export async function uploadFromUrl(sourceUrl: string, publicId: string): Promise<UploadedImage> {
+  const cfg = getCloudinaryConfig();
+  if (!cfg) throw new CloudinaryError("Cloudinary is not configured.");
+  if (!/^[A-Za-z0-9._\-/]+$/.test(publicId) || publicId.includes("..")) throw new CloudinaryError("That picture name is not allowed.");
+  return postSigned(cfg, publicId, { url: sourceUrl }, { overwrite: "true", invalidate: "true" });
 }
 
 /** True for a picture address that belongs to this shop's own Cloudinary account (and nobody else's). */

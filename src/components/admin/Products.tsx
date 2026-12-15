@@ -95,7 +95,7 @@ export function Products() {
                   <p className="ml-auto text-sm text-muted">{rows.length} products</p>
                 </div>
                 {rows.length === 0 ? (
-                  <p className="p-8 text-center text-muted">{products.length === 0 ? "No products in the database yet. Import the starter data above, or add your first product." : "No products match this."}</p>
+                  <p className="p-8 text-center text-muted">{products.length === 0 ? "No products in the database yet. Press Import everything above, or add your first product." : "No products match this."}</p>
                 ) : (
                   <div className={tableWrap} tabIndex={0} role="region" aria-label="Table">
                     <table className="w-full min-w-[48rem] border-collapse">

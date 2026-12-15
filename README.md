@@ -46,6 +46,10 @@ sign in with [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md). After that `/admin`
 - the wording of the home page, About, Questions, Delivery, Returns, Privacy, Terms and the footer
 - the shop's name, contact details, delivery charges and whether it is still in preview
 
+One button, **Import everything** on the admin Overview, copies the built-in products, shelves, collections, coupons and
+page wording into the database and moves all the catalogue pictures to Cloudinary. See
+[docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md).
+
 Without the settings, orders and account details are saved in the visitor's own browser and the forms do not send
 anything. Customer sign up and sign in are still a local demo.
 

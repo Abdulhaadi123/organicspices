@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { NextResponse } from "next/server";
-import { checkCredentials, clearAdminCookie, currentAdmin, isSecureRequest, mintAdminSession, setAdminCookie } from "@/server/admin-session";
+import { checkCredentials, clearAdminCookie, currentAdmin, isSecureRequest, mintAdminSession, revokeAdminSessions, setAdminCookie } from "@/server/admin-session";
 import { BackendNotConfiguredError, adminLogin, backendMode } from "@/server/firebase/config";
 import { ApiError, assertSameOrigin, errorResponse, handle, ok, readBody } from "@/server/http";
 import { enforceLimit } from "@/server/rate-limit";
@@ -34,9 +34,15 @@ export async function POST(req: Request) {
   }
 }
 
+/** Sign out. This also stops every older copy of the cookie working; only someone who is signed in can do that. */
 export async function DELETE(req: Request) {
   try {
     assertSameOrigin(req);
+    try {
+      if (await currentAdmin()) await revokeAdminSessions();
+    } catch (e) {
+      console.error("[admin] could not record the sign-out; the cookie was still cleared in this browser:", e);
+    }
     const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
     clearAdminCookie(res, isSecureRequest(req));
     return res;

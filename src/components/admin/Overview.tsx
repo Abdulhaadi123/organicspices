@@ -7,6 +7,7 @@ import { formatDate, plural, timeAgo } from "@/lib/admin/format";
 import { formatPKR } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/commerce/orders";
 import { ImportCard } from "./ImportCard";
+import { PicturesCard } from "./PicturesCard";
 import { Card, LoadGate, Pill, StatTile, SmallButton, AdminPage } from "./ui";
 import { statusTone } from "./tones";
 
@@ -45,6 +46,11 @@ export function Overview() {
               void reload();
             }}
           />
+        </div>
+      )}
+      {status.state.status === "ready" && status.state.data.imported && (
+        <div className="mb-6 empty:hidden">
+          <PicturesCard hideWhenDone />
         </div>
       )}
       <LoadGate state={state} reload={reload}>

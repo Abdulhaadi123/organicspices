@@ -99,7 +99,21 @@ export interface ImportResult {
   categories: { created: number; skipped: number };
   collections: { created: number; skipped: number };
   coupons: { created: number; skipped: number };
+  content: { created: number; skipped: number };
   settingsCreated: boolean;
+}
+export interface PictureStatus {
+  configured: boolean;
+  trusted: boolean;
+  total: number;
+  onCloudinary: number;
+  pending: number;
+}
+export interface PictureMoveResult {
+  moved: number;
+  remaining: number;
+  total: number;
+  failed: { path: string; reason: string }[];
 }
 export interface OverviewData {
   today: { orders: number; revenue: number };
@@ -123,6 +137,8 @@ export const adminApi = {
   overview: () => api<{ overview: OverviewData }>("GET", "/api/admin/overview"),
   importStatus: () => api<{ imported: boolean; at?: string }>("GET", "/api/admin/import"),
   importStarter: (opts: { stock: number; overwrite: boolean }) => api<{ result: ImportResult }>("POST", "/api/admin/import", opts),
+  pictureStatus: () => api<{ pictures: PictureStatus }>("GET", "/api/admin/import/pictures"),
+  movePictures: (opts: { limit: number }) => api<{ result: PictureMoveResult }>("POST", "/api/admin/import/pictures", opts),
   products: () => api<{ products: ProductRow[] }>("GET", "/api/admin/products"),
   createProduct: (input: ProductForm) => api<{ product: ProductRow }>("POST", "/api/admin/products", input),
   updateProduct: (slug: string, input: ProductForm) => api<{ product: ProductRow }>("PUT", `/api/admin/products/${enc(slug)}`, input),

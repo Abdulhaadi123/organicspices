@@ -21,6 +21,8 @@ const cloud = cloudinaryName();
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: cloud ? { remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${cloud}/image/upload/**` }] } : undefined,
+  // which Cloudinary account this build trusts; the admin checks it before moving pictures there (a new build is needed after CLOUDINARY_URL changes)
+  env: { CLOUDINARY_BUILT_CLOUD: cloud ?? "" },
   poweredByHeader: false,
   devIndicators: false,
   agentRules: false,
