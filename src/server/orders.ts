@@ -216,7 +216,8 @@ export type Canceller = { kind: "guest"; contact: string } | { kind: "admin" };
 
 /**
  * Cancels an order and puts its stock (and its coupon use) back. Customers can cancel until it is packed; the shop owner
- * any time. Cancelling twice does nothing the second time, so the stock is never put back twice.
+ * until it is delivered (goods that reached the customer are not put back on the shelf by a cancel). Cancelling twice does
+ * nothing the second time, so the stock is never put back twice.
  */
 export async function cancelOrder(id: string, by: Canceller, reason?: string): Promise<{ order: ServerOrder; changed: boolean }> {
   const firestore = db();
@@ -227,6 +228,7 @@ export async function cancelOrder(id: string, by: Canceller, reason?: string): P
     if (!doc) throw notFound();
     if (by.kind === "guest" && !contactMatches(doc, by.contact)) throw notFound();
     if (doc.status === "cancelled") return { doc, changed: false };
+    if (doc.status === "delivered") throw new ApiError(409, "delivered", "This order has already been delivered, so it cannot be cancelled. Add the goods back under Stock if the customer returned them.");
     if (by.kind !== "admin" && !isCancellable(doc)) throw new ApiError(409, "not-cancellable", "This order has already been packed, so it can no longer be cancelled online. Please contact us if you need help.");
 
     // read everything first
