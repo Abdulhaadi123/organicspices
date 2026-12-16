@@ -56,7 +56,12 @@ export async function checkCoupon(code: string, subtotal?: number): Promise<Coup
 
 /* ---------------------------------------------------------------- admin */
 
-const int = (min: number, max: number) => z.number().int().min(min).max(max);
+const int = (min: number, max: number) =>
+  z
+    .number("Enter a number.")
+    .int("Use a whole number, without decimals.")
+    .min(min, min <= 0 ? "This cannot be below 0." : `Enter ${min.toLocaleString("en")} or more.`)
+    .max(max, `Use ${max.toLocaleString("en")} or less.`);
 
 const base = z.object({
   label: z.string().trim().min(3, "Describe the coupon in a few words.").max(120),

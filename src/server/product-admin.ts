@@ -11,7 +11,12 @@ import { revalidateShop } from "./shop";
 /** A product as the admin stores it: the shop's product, plus its place in the list. */
 export type ProductDoc = Product & { order?: number };
 
-const int = (min: number, max: number) => z.number().int().min(min).max(max);
+const int = (min: number, max: number) =>
+  z
+    .number("Enter a number.")
+    .int("Use a whole number, without decimals.")
+    .min(min, min <= 0 ? "This cannot be below 0." : `Enter ${min.toLocaleString("en")} or more.`)
+    .max(max, `Use ${max.toLocaleString("en")} or less.`);
 const slugRule = z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lower-case letters, numbers and dashes.").max(80);
 const lines = (max: number, each = 600) => z.array(z.string().trim().min(1).max(each)).max(max);
 const optional = (max: number) => z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));

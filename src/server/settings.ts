@@ -4,7 +4,7 @@ import { mergeSettings, type ShopSettings } from "@/data/settings";
 import { db, valueOf } from "./db";
 import { revalidateShop } from "./shop";
 
-const money = z.number().int().min(0).max(1_000_000);
+const money = z.number("Enter an amount in rupees.").int("Use whole rupees, without decimals.").min(0, "This cannot be below 0.").max(1_000_000, "That amount is too large.");
 const text = (max: number) => z.string().trim().max(max);
 const social = text(200).refine((v) => v === "" || /^https:\/\/[^\s]+\.[^\s]+$/i.test(v), "Paste the full address of the page, starting with https://");
 
@@ -24,8 +24,8 @@ export const settingsSchema = z.object({
   standardEta: text(80).min(2),
   expressEta: text(80).min(2),
   expressCities: z.array(text(60).min(2)).max(60),
-  returnDays: z.number().int().min(0).max(90),
-  lowStock: z.number().int().min(0).max(1000),
+  returnDays: z.number("Enter a number of days.").int("Use whole days.").min(0, "This cannot be below 0.").max(90, "Use 90 days or fewer."),
+  lowStock: z.number("Enter a number.").int("Use a whole number.").min(0, "This cannot be below 0.").max(1000, "Use 1,000 or fewer."),
   social: z.object({ instagram: social, facebook: social, tiktok: social, youtube: social }),
 });
 export const settingsPatchSchema = settingsSchema.partial().refine((v) => Object.keys(v).length > 0, "Nothing to change.");

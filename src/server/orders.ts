@@ -78,7 +78,8 @@ export function contactMatches(doc: OrderDoc, contact: string): boolean {
   if (c && c === doc.emailKey) return true;
   const typed = digitsOf(c);
   const phone = digitsOf(doc.customer.phone);
-  return typed.length >= 7 && phone.length >= 7 && (phone.endsWith(typed.slice(-9)) || typed.endsWith(phone.slice(-9)));
+  // a whole mobile number is needed (10 digits or more, with or without the 0 or 92 in front): the last few digits are not enough
+  return typed.length >= 10 && phone.length >= 10 && (phone.endsWith(typed.slice(-10)) || typed.endsWith(phone.slice(-10)));
 }
 
 const notFound = () => new ApiError(404, "not-found", "We could not find that order.");

@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import type { ZodType } from "zod";
+import { plainMessage } from "@/lib/validation";
 import { BackendNotConfiguredError, isBackendConfigured } from "./firebase/config";
 import { FederationError } from "./firebase/federation";
 
@@ -41,7 +42,7 @@ export async function readBody<T>(req: Request, schema: ZodType<T>): Promise<T> 
     const fields: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
       const key = issue.path.length ? issue.path.join(".") : "form";
-      if (!fields[key]) fields[key] = issue.message;
+      if (!fields[key]) fields[key] = plainMessage(issue);
     }
     throw new ApiError(422, "invalid", "Please check the highlighted fields.", fields);
   }

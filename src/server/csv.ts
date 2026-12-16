@@ -9,6 +9,7 @@ export function csvCell(value: string | number): string {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
+/** The leading byte order mark makes Excel read the file as UTF-8, so Urdu names and addresses are not scrambled. */
 export function toCsv(header: string[], rows: (string | number)[][]): string {
-  return [header.join(","), ...rows.map((row) => row.map(csvCell).join(","))].join("\r\n") + "\r\n";
+  return "\uFEFF" + [header.join(","), ...rows.map((row) => row.map(csvCell).join(","))].join("\r\n") + "\r\n";
 }

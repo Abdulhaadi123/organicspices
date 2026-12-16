@@ -78,7 +78,8 @@ export function CheckoutForm() {
     const result = readForm(checkoutSchema, new FormData(form));
     if (result.errors) {
       setErrors(result.errors);
-      const first = Object.keys(result.errors)[0];
+      // focus the first problem as it appears on the page, not in the order the rules were written
+      const first = ([...form.elements] as HTMLInputElement[]).find((el) => el.name && el.name in result.errors)?.name ?? Object.keys(result.errors)[0];
       (form.elements.namedItem(first) as HTMLElement | null)?.focus();
       return;
     }

@@ -1,6 +1,7 @@
 /** Checkout fields, their rules and the shape of a placed order. */
 import { z } from "zod";
 import type { ServerOrder } from "./orders";
+import { plainMessage } from "../validation";
 import type { CartLine, DeliveryMethod } from "./pricing";
 
 const PK_MOBILE = /^(?:\+92|0092|92|0)3\d{9}$/;
@@ -15,7 +16,7 @@ export const addressSchema = z.object({
   phone: phoneSchema,
   address: z.string().trim().min(8, "Enter your house number, street and area.").max(300, "Use fewer than 300 characters."),
   city: z.string().trim().min(2, "Enter your city.").max(60, "Use fewer than 60 characters."),
-  province: z.string().trim().min(2, "Choose your province or territory."),
+  province: z.string("Choose your province or territory.").trim().min(2, "Choose your province or territory."),
   postcode: z
     .string()
     .trim()
@@ -54,7 +55,7 @@ export function readForm<T>(schema: z.ZodType<T>, form: FormData): { values: T; 
   const errors: Record<string, string> = {};
   for (const issue of result.error.issues) {
     const key = String(issue.path[0] ?? "form");
-    errors[key] ??= issue.message;
+    errors[key] ??= plainMessage(issue);
   }
   return { errors };
 }

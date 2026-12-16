@@ -172,6 +172,11 @@ function OrderView({ order, onChange }: { order: ServerOrder; onChange: (o: Serv
                 Mark as paid
               </SmallButton>
             )}
+            {order.paymentStatus === "paid" && order.status !== "cancelled" && (
+              <SmallButton disabled={busy} onClick={() => update({ paymentStatus: "unpaid" })}>
+                Mark as not paid
+              </SmallButton>
+            )}
             {order.paymentStatus === "paid" && order.status === "cancelled" && (
               <SmallButton disabled={busy} onClick={() => update({ paymentStatus: "refunded" })}>
                 Mark as refunded

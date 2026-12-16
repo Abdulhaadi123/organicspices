@@ -194,7 +194,7 @@ export function applyContent(saved: Partial<Record<ContentKey, unknown>> | null 
 
 /* ------------------------------------------------------------ checking saved text */
 
-const isText = (v: unknown, max = 8000): v is string => typeof v === "string" && v.length <= max;
+const isText = (v: unknown, max = 8000): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const isPair = (v: unknown): v is Pair => !!v && typeof v === "object" && isText((v as Pair).title, 160) && isText((v as Pair).text, 1200);
 const pairs = (v: unknown, min: number, max: number): v is Pair[] => Array.isArray(v) && v.length >= min && v.length <= max && v.every(isPair);
 const isPage = (v: unknown): v is PageText => !!v && typeof v === "object" && isText((v as PageText).intro, 400) && isText((v as PageText).body, 20000);

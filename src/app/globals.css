@@ -52,6 +52,8 @@
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
     color-scheme: light;
+    /* a field the keyboard or a form error scrolls to must not end up under the sticky header */
+    scroll-padding-top: 7rem;
   }
   body {
     font-family: var(--font-sans);

@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { StoreChrome } from "@/components/shell/StoreChrome";
 import { EmptyState } from "@/components/ui/EmptyState";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
