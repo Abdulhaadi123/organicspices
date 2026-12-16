@@ -70,8 +70,8 @@ These are samples and need your real details:
 The journal does not make health claims. Customer reviews only show after you approve them in the admin, and only real
 ones should ever be approved. Do not add health claims unless they are true and can be shown.
 
-Only call a product "certified organic" if you hold the certificate. When everything is real and orders reach you, switch off
-"Preview mode" in the admin under Settings to remove the preview notices.
+Only call a product "certified organic" if you hold the certificate. Preview mode is off by default. To hide the shop from
+search engines and show preview notices again, switch on "Preview mode" in the admin under Settings.
 
 Copy `.env.example` to `.env.local` to set the public address of the site.
 

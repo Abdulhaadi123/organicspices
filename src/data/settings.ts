@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   whatsapp: "",
   address: "",
   hours: "",
-  preview: true,
+  preview: false,
   standardFee: 200,
   expressFee: 450,
   freeFrom: 3000,
